@@ -168,7 +168,7 @@ $(document).ready(function() {
     const _content = [
         "Web Developer",
         "Software Developer",
-        "Data Scientist",
+        "Mobile App Developer",
         "Machine Learning Enthusiast"
     ]
 
