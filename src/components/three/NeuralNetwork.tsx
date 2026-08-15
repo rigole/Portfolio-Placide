@@ -174,6 +174,7 @@ export function NeuralNetwork() {
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time sync read of browser preference on mount
     setReducedMotion(query.matches);
     const listener = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     query.addEventListener("change", listener);
