@@ -2,6 +2,7 @@
 
 import { gsap } from "gsap";
 import { useScopeGsap } from "@/lib/hooks/useGsap";
+import { useRef } from "react";
 
 type Project = {
   title: string;
@@ -56,12 +57,82 @@ const projects: Project[] = [
   },
 ];
 
+const TILT_STRENGTH = 10;
+
 function ProjectCard({ project }: { project: Project }) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const glareRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMode = (e: React.MouseEvent<HTMLDivElement>) => {
+    const card = cardRef.current;
+    const glare = glareRef.current;
+    if (!card || !glare) return;
+
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+
+    const rotateX = (0.5 - py) * TILT_STRENGTH;
+    const rotateY = (px - 0.5) * TILT_STRENGTH;
+
+    gsap.to(card, {
+      rotateX,
+      rotateY,
+      transformPerspective: 900,
+      duration: 0.4,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+
+    gsap.to(glare, {
+      opacity: 0.15,
+      x: `${px * 100}%`,
+      y: `${py * 100}%`,
+      duration: 0.3,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  };
+
+  const handleMouseLeave = () => {
+    const card = cardRef.current;
+    const glare = glareRef.current;
+    if (!card || !glare) return;
+
+    gsap.to(card, {
+      rotateX: 0,
+      rotateY: 0,
+      duration: 0.6,
+      ease: "power3.out",
+      overwrite: "auto",
+    });
+
+    gsap.to(glare, {
+      opacity: 0,
+      duration: 0.4,
+      ease: "power2.out",
+      overwrite: "auto",
+    });
+  };
+
   return (
     <div
       data-reveal="card"
+      ref={cardRef}
+      onMouseMove={handleMouseMode}
+      onMouseLeave={handleMouseLeave}
+      style={{ transformStyle: "preserve-3d" }}
       className="flex flex-col rounded-2xl border border-panel-border bg-panel p-8 transition-colors hover:border-bio/40"
     >
+      <div
+        ref={glareRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-1/2 -top-1/2 h-[200%] w-[200%] opacity-0"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(79, 227, 193, 0.35) 0%, transparent 60%)",
+        }}
+      />
       <div className="flex items-start justify-between gap-4">
         <h3 className="font-display text-xl font-semibold text-foreground">
           {project.title}
