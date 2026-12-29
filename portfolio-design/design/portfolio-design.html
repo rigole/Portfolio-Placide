@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Placide Rigole Foleu, fullstack AI engineer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..700&family=Sora:wght@300..700&display=swap">
+<style>
+body{margin:0;background:#070A1E}
+a{color:#F1F3FF}a:hover{color:#FFC24D}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #FFC24D;outline-offset:4px}
+h1,h2,h3{font-family:Sora,'Segoe UI',Arial,sans-serif}
+.go:hover{background:#5C7DFF !important;color:#FFFFFF !important}
+.lay:hover{color:#FFFFFF !important}
+.shot{transition:transform .7s cubic-bezier(.2,.7,.2,1)}article:hover .shot{transform:none !important}
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:20px}
+.c12{grid-column:span 12}.c7{grid-column:span 7}.c5{grid-column:span 5}.c6{grid-column:span 6}
+@media (max-width:900px){.c7,.c5,.c6{grid-column:span 12}.lays{grid-template-columns:repeat(2,minmax(0,1fr)) !important}.veil{background:rgba(7,10,30,.6) !important}.shot{transform:none !important}.step{justify-content:flex-end !important;padding-bottom:110px !important}}
+input::placeholder{color:#A3ADD8;opacity:1}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes scan{0%,100%{transform:translateY(0)}50%{transform:translateY(118px)}}
+@keyframes hop{0%,18%{transform:translate(0,0)}30%{transform:translate(0,-10px)}46%,68%{transform:translate(212px,-10px)}76%,92%{transform:translate(212px,0)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+</style>
+</helmet>
+<div lang="{{ lang }}" style="position: relative; background: #070A1E; color: #F1F3FF; font-family: 'Instrument Sans', 'Segoe UI', Arial, sans-serif; font-size: 18px; line-height: 1.55; overflow-x: clip">
+
+<div ref="{{ setStage }}" style="position: sticky; top: 0; height: 860px; margin-bottom: -860px; overflow: hidden">
+<canvas ref="{{ setGl }}" role="img" aria-label="{{ t.sceneAlt }}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+</div>
+
+<div style="position: relative">
+<section id="top" ref="{{ s0 }}" style="position: relative; min-height: 860px; display: flex; flex-direction: column">
+<div class="veil" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(7,10,30,0.7) 0%, rgba(7,10,30,0) 46%)"></div>
+<header style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 32px; padding: 22px 5%">
+<a href="#top" style="font-family: Sora, sans-serif; font-weight: 600; text-decoration: none; padding: 10px 0">Placide Rigole Foleu</a>
+<nav aria-label="Main" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px">
+<a href="#work" style="text-decoration: none; padding: 10px 0">{{ t.navWork }}</a>
+<a href="#ask" style="text-decoration: none; padding: 10px 0">{{ t.navAsk }}</a>
+<a href="#contact" style="text-decoration: none; padding: 10px 0">{{ t.navContact }}</a>
+<button type="button" onClick="{{ flip }}" aria-label="{{ t.flipLabel }}" style="min-height: 44px; min-width: 52px; border: 1px solid #4A5594; border-radius: 999px; background: rgba(7,10,30,0.6); color: #F1F3FF; font: inherit; font-size: 16px; font-weight: 600; cursor: pointer">{{ t.flip }}</button>
+</nav>
+</header>
+<div style="position: relative; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; padding: 24px 5%; pointer-events: none">
+<h1 style="margin: 0 0 24px; font-size: clamp(42px, 7vw, 98px); line-height: 1; font-weight: 600; letter-spacing: -0.055em">{{ t.h1a }}<br>{{ t.h1b }}</h1>
+<p style="margin: 0 0 32px; font-size: 21px; line-height: 1.5; max-width: 470px; text-wrap: pretty; color: #D3D9F5">{{ t.intro }}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; pointer-events: auto">
+<a class="go" href="#work" style="background: #3D63FF; color: #FFFFFF; font-weight: 600; text-decoration: none; padding: 15px 28px; border-radius: 999px">{{ t.ctaWork }}</a>
+<a href="#ask" style="font-weight: 600; text-decoration: none; padding: 14px 27px; border-radius: 999px; border: 1px solid #4A5594; background: rgba(7,10,30,0.6)">{{ t.ctaAsk }}</a>
+</div>
+</div>
+<div style="position: relative; padding: 0 5% 28px">
+<div class="lays" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 20px">
+<sc-for list="{{ lays }}" as="l" hint-placeholder-count="5">
+<a class="lay" href="{{ l.href }}" style="{{ l.st }}">
+<span aria-hidden="true" style="display: block; height: 2px; margin-bottom: 14px; background: #2B3468; overflow: hidden"><span style="{{ l.bar }}"></span></span>
+<span style="display: block; font-family: Sora, sans-serif; font-size: 18px; font-weight: 600">{{ l.name }}</span>
+<span style="display: block; font-size: 16px; line-height: 1.4; margin-top: 2px">{{ l.tools }}</span>
+</a>
+</sc-for>
+</div>
+<button type="button" onClick="{{ toggle }}" style="margin-top: 10px; min-height: 44px; padding: 0; border: 0; background: transparent; color: #AEB7DC; font: inherit; font-size: 16px; cursor: pointer">{{ playLabel }}</button>
+</div>
+</section>
+
+<sc-for list="{{ steps }}" as="p" hint-placeholder-count="5">
+<section class="step" id="{{ p.id }}" ref="{{ p.ref }}" style="min-height: {{ stepH }}; display: flex; flex-direction: column; justify-content: center; padding: 60px 5%; box-sizing: border-box">
+<div style="max-width: 470px">
+<h2 style="margin: 0 0 18px; font-size: clamp(40px, 5.6vw, 76px); line-height: 1.02; font-weight: 600; letter-spacing: -0.05em">{{ p.name }}</h2>
+<p style="margin: 0 0 20px; font-size: 22px; line-height: 1.5; color: #E4E8FC; text-wrap: pretty">{{ p.text }}</p>
+<p style="margin: 0 0 4px; font-weight: 600; color: #FFC24D">{{ p.tools }}</p>
+<p style="margin: 0; color: #AEB7DC">{{ p.proof }}</p>
+</div>
+</section>
+</sc-for>
+
+<section id="work" ref="{{ s6 }}" style="position: relative; padding: 110px 5% 60px">
+<h2 style="margin: 0 0 44px; font-size: clamp(36px, 5vw, 66px); line-height: 1.05; font-weight: 600; letter-spacing: -0.05em; max-width: 860px; text-wrap: balance">{{ t.workH }}</h2>
+<div class="bento">
+
+<article class="c12" style="overflow: hidden; border-radius: 28px; border: 1px solid #28316A; background: #0C1130; display: flex; flex-wrap: wrap; align-items: center">
+<div style="flex: 1 1 340px; min-width: 0; padding: 48px 40px; box-sizing: border-box">
+<h3 style="margin: 0 0 12px; font-size: 36px; line-height: 1.1; font-weight: 600; letter-spacing: -0.04em">AI Careers Advisor</h3>
+<p style="margin: 0 0 16px; font-size: 20px; color: #D3D9F5">{{ t.caText }}</p>
+<p style="margin: 0 0 4px; font-weight: 600; color: #FFC24D">Angular, FastAPI, pgvector, Gemini</p>
+<p style="margin: 0; color: #AEB7DC">{{ t.caNote }}</p>
+</div>
+<div style="flex: 1.7 1 480px; min-width: 0; padding: 44px 40px 44px 20px; box-sizing: border-box">
+<img class="shot" src="/images/ai-careers-advisor.png" alt="{{ t.caAlt }}" style="display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid #3A4585; box-shadow: 0 30px 80px rgba(20,40,160,0.45); transform: perspective(1500px) rotateY(-13deg) rotateX(4deg)">
+</div>
+</article>
+
+<article class="c12" style="position: relative; overflow: hidden; border-radius: 28px; border: 1px solid #28316A; background: #0C1130; display: flex; flex-wrap: wrap">
+<div style="position: relative; flex: 1.5 1 480px; min-width: 0; min-height: 540px">
+<canvas ref="{{ setMap }}" role="img" aria-label="{{ t.mapAlt }}" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"></canvas>
+<p style="position: absolute; left: 36px; right: 32px; bottom: 24px; margin: 0; font-size: 16px; color: #AEB7DC; pointer-events: none">{{ t.mapCap }} <span style="color: #62D0FF">Angular</span>, <span style="color: #9A96FF">Spring Boot</span>, <span style="color: #FFC24D">Spring Framework</span>.</p>
+</div>
+<div style="flex: 1 1 390px; min-width: 0; padding: 40px 36px; box-sizing: border-box">
+<h3 style="margin: 0 0 10px; font-size: 36px; line-height: 1.1; font-weight: 600; letter-spacing: -0.04em">DocuBot</h3>
+<p style="margin: 0 0 20px; color: #D3D9F5">{{ t.dbText }}</p>
+<div style="display: grid; gap: 8px">
+<sc-for list="{{ asks }}" as="a" hint-placeholder-count="3"><button type="button" onClick="{{ a.pick }}" aria-pressed="{{ a.on }}" style="{{ a.st }}">{{ a.q }}</button></sc-for>
+</div>
+<p style="margin: 18px 0 6px; font-size: 16px; color: #AEB7DC">{{ t.dbFound }}</p>
+<ol aria-live="polite" style="list-style: none; margin: 0 0 14px; padding: 0">
+<sc-for list="{{ top }}" as="r" hint-placeholder-count="3">
+<li style="display: flex; gap: 14px; padding: 9px 0; border-top: 1px solid #28316A; font-size: 17px; line-height: 1.4"><strong style="flex: 0 0 48px; color: #FFC24D; font-weight: 600">{{ r.s }}%</strong><span lang="en">{{ r.t }}</span></li>
+</sc-for>
+</ol>
+<div style="display: flex; flex-wrap: wrap; gap: 4px 26px"><a href="https://docubot-rag-isx5w8xqz4z2gmvgq57gxv.streamlit.app/" style="font-weight: 600; padding: 10px 0; text-underline-offset: 5px">{{ t.live }}</a><a href="https://github.com/rigole/angular-springboot-rag" style="font-weight: 600; padding: 10px 0; text-underline-offset: 5px">{{ t.code }}</a></div>
+</div>
+</article>
+
+<article class="c7" style="overflow: hidden; border-radius: 28px; border: 1px solid #28316A; background: #0C1130; padding: 40px 36px 36px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 32px">
+<img class="shot" src="/images/smart-finance.png" alt="{{ t.sfAlt }}" style="display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid #3A4585; box-shadow: 0 24px 60px rgba(20,40,160,0.4); transform: perspective(1300px) rotateY(11deg) rotateX(4deg)">
+<div>
+<h3 style="margin: 0 0 8px; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.035em">Smart Finance</h3>
+<p style="margin: 0 0 10px; color: #D3D9F5">{{ t.sfText }}</p>
+<p style="margin: 0 0 4px; font-weight: 600; color: #FFC24D">Angular, Spring Boot, PostgreSQL, Llama</p>
+<a href="https://github.com/rigole/smart-finance" style="display: inline-block; font-weight: 600; padding: 8px 0; text-underline-offset: 5px">{{ t.code }}</a>
+</div>
+</article>
+
+<article class="c5" style="border-radius: 28px; border: 1px solid #28316A; background: #0C1130; padding: 36px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 24px">
+<svg role="img" aria-label="{{ t.fnAlt }}" viewBox="0 0 400 230" style="width: 100%; height: auto; display: block">
+<rect x="50" y="45" width="300" height="140" rx="10" fill="#141B47" stroke="#48549A" stroke-width="1.5"></rect>
+<circle cx="265" cy="115" r="42" fill="none" stroke="#48549A" stroke-width="1.5"></circle>
+<circle cx="265" cy="115" r="30" fill="none" stroke="#48549A" stroke-width="1.5"></circle>
+<path d="M80 80H175M80 100H150M80 120H165M80 150H120" stroke="#48549A" stroke-width="6" stroke-linecap="round"></path>
+<path d="M34 65V29H70M330 29H366V65M366 165V201H330M70 201H34V165" fill="none" stroke="#FFC24D" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+<g style="animation: scan 4s ease-in-out infinite"><rect x="42" y="38" width="316" height="18" fill="#FFC24D" opacity="0.14"></rect><rect x="42" y="55" width="316" height="2.5" fill="#FFC24D"></rect></g>
+</svg>
+<div>
+<h3 style="margin: 0 0 8px; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.035em">Fake Note Checker</h3>
+<p style="margin: 0 0 10px; color: #D3D9F5">{{ t.fnText }}</p>
+<p style="margin: 0 0 4px; font-weight: 600; color: #FFC24D">React Native, Expo, TypeScript</p>
+<p style="margin: 0; color: #AEB7DC">{{ t.wip }}</p>
+</div>
+</article>
+
+<article class="c6" style="border-radius: 28px; border: 1px solid #28316A; background: #0C1130; padding: 36px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 24px">
+<svg aria-hidden="true" viewBox="0 0 620 190" style="width: 100%; height: auto; display: block">
+<g fill="#121840"><rect x="0" y="4" width="196" height="182" rx="14"></rect><rect x="212" y="4" width="196" height="182" rx="14"></rect><rect x="424" y="4" width="196" height="182" rx="14"></rect></g>
+<g fill="#2B3677"><rect x="14" y="74" width="168" height="44" rx="9"></rect><rect x="14" y="130" width="168" height="34" rx="9"></rect><rect x="226" y="74" width="168" height="62" rx="9"></rect><rect x="438" y="18" width="168" height="40" rx="9"></rect><rect x="438" y="70" width="168" height="48" rx="9"></rect><rect x="438" y="130" width="168" height="34" rx="9"></rect></g>
+<g style="animation: hop 6s ease-in-out infinite"><rect x="14" y="20" width="168" height="42" rx="9" fill="#FFC24D"></rect></g>
+</svg>
+<div>
+<h3 style="margin: 0 0 8px; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.035em">Taskboard</h3>
+<p style="margin: 0 0 10px; color: #D3D9F5">{{ t.tbText }}</p>
+<p style="margin: 0 0 4px; font-weight: 600; color: #FFC24D">React, Spring Boot, PostgreSQL</p>
+<a href="https://github.com/rigole/taskboard" style="display: inline-block; font-weight: 600; padding: 8px 0; text-underline-offset: 5px">{{ t.code }}</a>
+</div>
+</article>
+
+<article class="c6" style="border-radius: 28px; border: 1px solid #28316A; background: #0C1130; padding: 36px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 24px">
+<h3 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 600; letter-spacing: -0.035em">{{ t.alsoH }}</h3>
+<div style="display: grid; gap: 20px">
+<div style="border-top: 1px solid #28316A; padding-top: 18px"><a href="https://github.com/rigole/react-shop" style="font-size: 22px; font-weight: 600; text-underline-offset: 5px">React Shop</a><p style="margin: 6px 0 0; color: #D3D9F5">{{ t.rsText }}</p></div>
+<div style="border-top: 1px solid #28316A; padding-top: 18px"><a href="https://github.com/rigole/airbnb-lite" style="font-size: 22px; font-weight: 600; text-underline-offset: 5px">Airbnb Lite</a><p style="margin: 6px 0 0; color: #D3D9F5">{{ t.abText }}</p></div>
+</div>
+</article>
+</div>
+</section>
+
+<section id="ask" ref="{{ s7 }}" style="min-height: 780px; display: flex; flex-direction: column; justify-content: center; padding: 80px 5%; box-sizing: border-box">
+<div style="max-width: 600px">
+<h2 style="margin: 0 0 14px; font-size: clamp(36px, 5vw, 66px); line-height: 1.05; font-weight: 600; letter-spacing: -0.05em">{{ t.askH }}</h2>
+<p style="margin: 0 0 24px; font-size: 20px; color: #D3D9F5; max-width: 520px">{{ t.askP }}</p>
+<form onSubmit="{{ send }}" style="display: flex; gap: 8px; padding: 8px; border: 1px solid #4A5594; border-radius: 20px; background: rgba(12,17,48,0.92)">
+<label for="askbox" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">{{ t.askLabel }}</label>
+<input id="askbox" type="text" autocomplete="off" value="{{ text }}" onChange="{{ typing }}" placeholder="{{ t.askPh }}" style="flex: 1 1 auto; min-width: 0; height: 52px; box-sizing: border-box; padding: 0 14px; border: 0; border-radius: 12px; background: transparent; color: #F1F3FF; font: inherit; font-size: 18px">
+<button class="go" type="submit" style="height: 52px; padding: 0 26px; border: 0; border-radius: 14px; background: #3D63FF; color: #FFFFFF; font: inherit; font-weight: 600; cursor: pointer">{{ t.askGo }}</button>
+</form>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 20px">
+<sc-for list="{{ sugg }}" as="g" hint-placeholder-count="4"><button type="button" onClick="{{ g.pick }}" style="min-height: 44px; padding: 8px 16px; border: 1px solid #3A4585; border-radius: 999px; background: rgba(12,17,48,0.85); color: #E4E8FC; font: inherit; font-size: 16px; cursor: pointer">{{ g.q }}</button></sc-for>
+</div>
+<div aria-live="polite" aria-busy="{{ busy }}" style="min-height: 214px; box-sizing: border-box; padding: 24px 26px; border-radius: 20px; border: 1px solid #28316A; background: rgba(12,17,48,0.92)">
+<p style="margin: 0 0 8px; font-weight: 600">{{ ansQ }}</p>
+<p style="margin: 0 0 14px; font-size: 20px; line-height: 1.5; color: #E4E8FC">{{ ansT }}</p>
+<sc-if value="{{ ansDone }}" hint-placeholder-val="{{ true }}"><p style="margin: 0; color: #FFC24D; font-weight: 600">{{ ansSrc }}</p></sc-if>
+</div>
+</div>
+</section>
+
+<section ref="{{ s8 }}" style="padding: 60px 5%">
+<div class="bento">
+<div class="c6" style="border-radius: 28px; padding: 44px 40px; box-sizing: border-box; background: #3D63FF; display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
+<div><h2 style="margin: 0 0 12px; font-size: 36px; line-height: 1.1; font-weight: 600; letter-spacing: -0.045em">{{ t.hireH }}</h2><p style="margin: 0; font-size: 20px; color: #FFFFFF">{{ t.hireP }}</p></div>
+<a href="mailto:foplacide@gmail.com?subject=Job%20opportunity" style="align-self: flex-start; background: #FFFFFF; color: #0C1130; font-weight: 600; text-decoration: none; padding: 14px 26px; border-radius: 999px">{{ t.hireGo }}</a>
+</div>
+<div class="c6" style="border-radius: 28px; padding: 44px 40px; box-sizing: border-box; background: #FFC24D; color: #0C1130; display: flex; flex-direction: column; justify-content: space-between; gap: 28px">
+<div><h2 style="margin: 0 0 12px; font-size: 36px; line-height: 1.1; font-weight: 600; letter-spacing: -0.045em">{{ t.buildH }}</h2><p style="margin: 0; font-size: 20px">{{ t.buildP }}</p></div>
+<a href="mailto:foplacide@gmail.com?subject=Project" style="align-self: flex-start; background: #0C1130; color: #FFFFFF; font-weight: 600; text-decoration: none; padding: 14px 26px; border-radius: 999px">{{ t.buildGo }}</a>
+</div>
+</div>
+</section>
+
+<section id="contact" ref="{{ s9 }}" style="min-height: 720px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; padding: 60px 5% 56px">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 28px">
+<div style="min-width: 0">
+<h2 style="margin: 0 0 8px; font-size: 21px; font-weight: 400; color: #D3D9F5">{{ t.endH }}</h2>
+<a href="mailto:foplacide@gmail.com" style="font-family: Sora, sans-serif; font-size: clamp(25px, 5vw, 66px); font-weight: 600; letter-spacing: -0.05em; line-height: 1.2; text-decoration: none">foplacide@gmail.com</a>
+</div>
+<div style="display: flex; gap: 28px">
+<a href="https://github.com/rigole" style="font-weight: 600; padding: 10px 0">GitHub</a>
+<a href="https://linkedin.com/in/placide-rigole-foleu" style="font-weight: 600; padding: 10px 0">LinkedIn</a>
+</div>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":8000}}'>
+const D = {"v":[-78,1,56,0,-82,-1,52,0,-79,-4,42,0,-80,-5,46,0,-82,-31,29,0,-75,-8,53,0,-82,-9,50,0,-75,-8,50,0,-61,-17,43,0,-75,4,51,0,-64,16,56,0,-67,15,52,0,-68,11,57,0,-65,15,55,0,-53,-19,40,0,-73,-1,65,0,-76,5,68,0,-71,7,67,0,-72,0,69,0,-74,-1,65,0,-72,3,59,0,-80,-2,59,0,-78,3,67,0,-68,11,72,0,-75,9,72,0,-69,9,76,0,-71,14,71,0,-78,21,66,0,-71,17,75,0,-73,19,66,0,-72,11,69,0,-76,8,56,0,-72,5,61,0,-82,17,60,0,-79,19,65,0,-74,23,58,0,-78,18,58,0,-78,20,64,0,-77,24,60,0,-80,23,60,0,-64,-1,55,0,-66,11,60,0,-61,5,45,0,-62,9,51,0,-69,1,58,0,-58,-17,42,0,-68,-1,33,0,-73,-1,40,0,-72,-1,42,0,-84,-32,31,0,-80,-27,29,0,-90,-33,33,0,-84,-29,31,0,-81,-22,35,0,-81,-22,26,0,-84,-19,37,0,-88,-22,26,0,-87,-22,25,0,-85,-19,30,0,-82,-33,27,0,-85,-24,35,0,-89,-32,32,0,-91,-30,30,0,-92,-24,31,0,-93,-29,33,0,-76,-26,36,0,-76,5,40,0,45,1,-72,0,-55,-19,37,0,-90,-1,8,0,-92,-3,1,0,-89,-7,3,0,-94,-1,4,0,-99,-2,6,0,-95,-3,-1,0,-92,1,4,0,-88,-7,15,0,-90,-12,20,0,-91,-5,8,0,-89,-9,12,0,-94,-5,4,0,-93,-12,9,0,-95,-5,12,0,-95,0,-2,0,-96,2,0,0,-88,1,16,0,46,32,-25,1,55,35,-23,1,53,34,-20,1,51,38,-23,1,49,39,-25,1,53,41,-19,1,44,31,-23,1,22,23,-10,1,27,23,1,1,47,20,1,1,33,12,-3,1,52,30,-27,1,55,7,-6,1,68,7,14,1,56,7,-11,1,64,6,-12,1,64,21,-9,1,65,20,-2,1,65,18,1,1,66,25,-1,1,60,25,4,1,71,22,2,1,66,17,13,1,69,21,-1,1,65,16,2,1,76,16,1,1,77,12,5,1,73,12,3,1,76,9,-8,1,60,6,4,1,66,10,17,1,78,19,4,1,63,27,11,1,59,11,-2,1,78,10,-6,1,77,11,-7,1,78,6,-1,1,69,4,10,1,56,2,-12,1,54,1,6,1,53,-1,3,1,55,-5,2,1,47,-2,8,1,43,11,2,1,40,-6,2,1,42,-3,-1,1,56,7,4,1,48,-1,3,1,65,3,-4,1,75,0,-2,1,69,2,-14,1,68,-4,-4,1,60,-6,4,1,67,23,3,1,52,1,-2,1,51,1,-24,1,54,-1,-21,1,49,-5,-19,1,47,9,9,1,60,2,12,1,65,3,7,1,61,3,13,1,51,22,6,1,59,28,6,1,55,30,7,1,56,27,12,1,68,15,14,1,91,3,-53,1,89,8,-52,1,89,6,-51,1,90,3,-55,1,93,6,-54,1,99,5,-56,1,93,1,-55,1,94,-4,-58,1,98,1,-56,1,91,5,-50,1,95,7,-55,1,89,4,-36,1,79,7,-57,1,94,1,-47,1,52,27,4,1,92,2,-39,1,97,-1,-50,1,49,25,6,1,97,0,-44,1,99,-2,-49,1,81,8,-46,1,40,-19,-44,1,29,14,-28,1,66,20,-18,1,63,16,-14,1,57,19,-9,1,34,6,-20,1,36,34,-58,1,37,31,-52,1,37,18,-39,1,42,30,-56,1,41,9,-37,1,45,2,-33,1,36,18,-40,1,30,-7,-29,1,52,14,-25,1,41,17,-33,1,43,19,-39,1,39,-2,-39,1,42,16,-33,1,32,13,-32,1,33,-9,-49,1,29,-8,-56,1,33,-12,-44,1,50,-8,-23,1,43,-9,-52,1,44,-27,-58,1,28,-9,-44,1,26,-9,-49,1,20,-8,-47,1,22,-5,-47,1,36,-6,-59,1,29,-8,-43,1,27,-12,-56,1,42,-27,-58,1,36,-29,-58,1,44,-31,-54,1,43,-29,-48,1,33,-4,-61,1,41,-5,-61,1,35,-24,-38,1,38,-20,-33,1,37,-19,-23,1,36,-14,-37,1,35,-20,-31,1,34,-9,-36,1,42,-19,-42,1,41,-22,-44,1,50,-11,-39,1,34,-25,-34,1,34,-22,-32,1,42,-28,-47,1,22,-25,-47,1,23,-22,-48,1,25,-20,-47,1,44,-14,-30,1,32,-19,-49,1,19,-12,-45,1,18,-10,-50,1,24,-18,-55,1,39,-28,-58,1,36,-26,-61,1,21,-30,-41,1,23,-26,-43,1,32,-27,-42,1,27,-30,-39,1,28,-28,-38,1,25,-25,-37,1,9,45,-6,1,2,33,-5,1,7,30,-12,1,21,19,-7,1,12,30,-13,1,4,29,-4,1,12,33,-5,1,20,31,-16,1,14,35,-5,1,11,37,-14,1,7,41,-12,1,13,47,-9,1,20,49,-9,1,16,58,-6,1,28,19,-16,1,14,52,-7,1,16,55,-3,1,13,32,-13,1,18,30,-18,1,13,44,-7,1,19,14,-36,1,26,11,-47,1,27,5,-54,1,9,49,1,1,8,47,7,1,5,47,4,1,6,43,0,1,7,41,4,1,4,37,-11,1,6,34,-8,1,15,23,-6,1,3,38,-14,1,14,58,-9,1,20,62,-26,1,34,30,-14,1,35,26,-7,1,12,64,-26,1,4,58,-23,1,22,38,-27,1,4,61,-25,1,7,56,-21,1,16,61,-11,1,15,67,-24,1,14,67,-24,1,16,65,-13,1,10,-56,20,1,19,64,-37,1,22,63,-40,1,19,57,-41,1,17,60,-37,1,17,58,-41,1,18,64,-39,1,23,60,-14,1,22,57,-26,1,18,47,-29,1,17,48,-27,1,13,48,-23,1,20,59,-15,1,21,65,-29,1,23,61,-31,1,24,66,-23,1,28,46,-8,1,31,42,-4,1,25,57,-10,1,31,41,-3,1,83,6,-3,1,35,37,0,1,13,58,-31,1,9,51,-30,1,47,21,-63,1,82,10,-53,1,52,25,-68,1,46,17,-70,1,42,17,-67,1,35,7,-63,1,55,14,-65,1,52,18,-62,1,54,21,-70,1,36,2,-66,1,44,2,-64,1,47,10,-64,1,50,6,-67,1,46,4,-71,1,57,11,-75,1,58,12,-74,1,59,5,-76,1,55,3,-72,1,60,6,-66,1,56,7,-73,1,43,-2,-69,1,50,10,-58,1,39,32,-68,1,25,51,-42,1,33,37,-65,1,32,31,-68,1,24,55,-44,1,36,34,-70,1,35,38,-63,1,39,34,-56,1,37,36,-59,1,35,34,-52,1,57,13,-34,1,55,15,-21,1,66,12,-25,1,73,7,-15,1,63,15,-30,1,65,14,-37,1,59,15,-46,1,59,16,-47,1,63,11,-43,1,61,17,-39,1,63,23,-49,1,64,25,-47,1,61,26,-55,1,18,-43,18,2,-15,-57,9,2,19,-44,15,2,-17,-57,18,2,-1,-46,21,2,17,-38,9,2,18,-41,13,2,16,-38,7,2,-16,-61,12,2,7,-46,17,2,16,-55,21,2,-19,-60,17,2,6,-57,16,2,23,-31,14,2,-9,-56,12,2,11,-30,20,2,-19,-55,13,2,6,-39,24,2,17,-54,22,2,13,-52,24,2,-5,-61,13,2,16,-33,18,2,-13,-67,14,2,6,-48,25,2,-14,-64,17,2,3,-49,19,2,-7,-62,11,2,11,-51,14,2,15,-51,27,2,-10,-57,17,2,0,-53,26,2,-16,-60,16,2,-9,-47,22,2,6,-47,22,2,-10,-66,16,2,9,-54,28,2,13,-56,23,2,-8,-64,15,2,11,-56,27,2,-11,-60,20,2,37,-4,-13,2,44,11,-25,2,34,-5,-1,2,42,-9,6,2,33,-10,4,2,28,-7,-28,2],"q":[{"q":"How do I inject a service into a component?","p":[-65,19,61],"top":[{"i":12,"s":72,"t":"Injecting services","d":"Angular"},{"i":13,"s":64,"t":"Injecting services in other services","d":"Angular"},{"i":30,"s":60,"t":"Modifiers with constructor injection","d":"Angular"},{"i":31,"s":59,"t":"Logical structure of the template","d":"Angular"},{"i":26,"s":58,"t":"self","d":"Angular"}]},{"q":"How do Angular signals track changes?","p":[-96,-5,15],"top":[{"i":82,"s":68,"t":"Reading signals in OnPush components","d":"Angular"},{"i":69,"s":55,"t":"What are signals?","d":"Angular"},{"i":76,"s":53,"t":"Reactive contexts","d":"Angular"},{"i":72,"s":53,"t":"Computed signals","d":"Angular"},{"i":56,"s":51,"t":"Data flow in forms","d":"Angular"}]},{"q":"What happens when a transaction rolls back?","p":[9,-50,32],"top":[{"i":393,"s":49,"t":"Using the ReactiveTransactionManager","d":"Spring Framework"},{"i":391,"s":48,"t":"Using the PlatformTransactionManager","d":"Spring Framework"},{"i":385,"s":47,"t":"TransactionalOperator can be used in two ways","d":"Spring Framework"},{"i":378,"s":46,"t":"Code within the callback can roll the transaction back by calling the","d":"Spring Framework"},{"i":364,"s":43,"t":"@Transactional Settings","d":"Spring Framework"}]}]};
+const N = 15000, SKY = 800, HOLD = 5200, MORPH = 1250;
+const TX = {"keys":[["rag","retrieval","vector","vectors","embedding","embeddings","vecteur","vecteurs","search","recherche","docubot","llm","ai","ia","model","models","modele","modeles","semantic"],["fullstack","stack","backend","frontend","api","ship","whole","entire","product","produit","complet","entier","spring","angular","react","database","base","donnees","docker"],["mobile","phone","app","android","ios","native","telephone","smartphone","expo"],["learn","learning","next","improve","apprendre","apprenez","apprends","prochain","prochaine","ameliorer","evaluation","test"],["where","remote","location","located","douala","cameroon","cameroun","hire","available","disponible","ou","distance","teletravail","language","languages","langue","langues","english","french","anglais","francais","job"]],"en":{"t":{"sceneAlt":"Glowing particles in 3D that change shape as you scroll: an interface, an API, a database, a vector space, a neural network and a greeting.","navWork":"Work","navAsk":"Ask my AI","navContact":"Contact","flip":"FR","flipLabel":"Lire en français","h1a":"Fullstack","h1b":"AI engineer","intro":"I'm Placide. I build the whole product, from the screen you touch to the model behind it.","ctaWork":"See my work","ctaAsk":"Ask my AI","pause":"Pause the tour","play":"Play the tour","workH":"AI products, built end to end","caText":"Tell it your job and your skills. It suggests the AI careers that fit you, and the courses that get you there.","caNote":"In private testing","caAlt":"AI Careers Advisor: a chat asks about your background while your profile fills in on the right.","mapAlt":"Rotating 3D map of the 401 passages DocuBot searches, with the closest ones linked to the chosen question.","mapCap":"DocuBot's real memory: 401 passages placed by meaning.","dbText":"Answers Angular and Spring questions from the official docs, and cites its sources. Pick a question and watch it search.","dbFound":"Closest passages it finds","live":"Try it live","code":"View code","sfText":"Tracks spending against budgets, and a language model turns the numbers into advice.","sfAlt":"Smart Finance dashboard with balance, income, expenses and recent transactions.","fnText":"Point your phone at an FCFA banknote to check it. The app is built, and I'm training its vision model next.","fnAlt":"A camera frame scanning a banknote.","wip":"In progress","tbText":"Drag-and-drop boards for teams, with accounts and its own back end.","alsoH":"More on GitHub","rsText":"An online store with a cart and checkout, in React and Firebase.","abText":"A booking app for phones, in React Native. In progress.","askH":"Ask my AI","askP":"It searches my projects by meaning, answers from what it finds, and shows its sources.","askLabel":"Your question","askPh":"Have you built a RAG system?","askGo":"Ask","searching":"Searching my projects…","sources":"Sources:","hireH":"You're hiring","hireP":"For a fullstack or AI role, on site or remote. I work in French and English.","hireGo":"Tell me about the role","buildH":"You have a product to build","buildP":"A web or phone app, or an AI feature inside one you already have.","buildGo":"Tell me about the project","endH":"Let's build something together"},"steps":[{"name":"Interface","text":"What people see and touch. It has to feel obvious, on a laptop and on a phone.","tools":"Angular, React, React Native","proof":"Used in AI Careers Advisor, Taskboard and Airbnb Lite"},{"name":"API","text":"Where the rules live: who can sign in, what they can do, and what happens next.","tools":"FastAPI, Spring Boot, Node.js","proof":"Used in AI Careers Advisor, Smart Finance and Taskboard"},{"name":"Data","text":"What the product remembers. If this layer is wrong, nothing above it can be right.","tools":"PostgreSQL, MySQL, MongoDB","proof":"Used in AI Careers Advisor, Smart Finance and Taskboard"},{"name":"Vectors","text":"Search by meaning instead of by keyword. Similar ideas sit close together, so the right passage is easy to find. This cloud is DocuBot’s real memory.","tools":"Embeddings, pgvector, Chroma","proof":"Used in DocuBot and AI Careers Advisor"},{"name":"Model","text":"It reads what the search found and writes the answer. My job is to give it the right facts and make it cite them.","tools":"Gemini, Llama","proof":"Used in DocuBot, AI Careers Advisor and Smart Finance"}],"qa":[{"q":"Have you built a RAG system?","a":"Yes, two. DocuBot searches 401 passages of official documentation and cites the ones it used. AI Careers Advisor uses pgvector and Gemini to match people with AI careers.","s":"DocuBot, AI Careers Advisor"},{"q":"Can you ship the whole product?","a":"Yes. Taskboard has a React interface, its own Spring Boot API and a PostgreSQL database. Smart Finance adds Docker and an automated build.","s":"Taskboard, Smart Finance"},{"q":"Do you build phone apps?","a":"Yes, in React Native. Fake Note Checker is being built to check banknotes with the phone’s camera, and Airbnb Lite is a booking app.","s":"Fake Note Checker, Airbnb Lite"},{"q":"What are you learning next?","a":"How to measure answers. DocuBot has no test set yet, so that comes first. After that, a vision model for Fake Note Checker.","s":"DocuBot, Fake Note Checker"},{"q":"Where do you work?","a":"I’m based in Douala, Cameroon, and I’m open to remote work. I speak French and English.","s":"About me"}],"none":"I can't find that in my projects, so I won't guess. Email me and I'll answer it myself."},"fr":{"t":{"sceneAlt":"Particules lumineuses en 3D qui changent de forme au défilement : une interface, une API, une base de données, un espace vectoriel, un réseau de neurones et un bonjour.","navWork":"Projets","navAsk":"Mon IA","navContact":"Contact","flip":"EN","flipLabel":"Read in English","h1a":"Ingénieur IA","h1b":"fullstack","intro":"Je suis Placide. Je construis le produit entier, de l’écran que vous touchez au modèle qui travaille derrière.","ctaWork":"Voir mes projets","ctaAsk":"Interroger mon IA","pause":"Mettre en pause","play":"Relancer la visite","workH":"Des produits IA, construits de bout en bout","caText":"Donnez-lui votre métier et vos compétences. Il propose les métiers de l’IA qui vous correspondent, et les cours pour y arriver.","caNote":"En test privé","caAlt":"AI Careers Advisor : une conversation sur votre parcours, avec votre profil qui se remplit à droite.","mapAlt":"Carte 3D des 401 passages que DocuBot consulte, les plus proches étant reliés à la question choisie.","mapCap":"La vraie mémoire de DocuBot : 401 passages placés selon leur sens.","dbText":"Répond aux questions sur Angular et Spring à partir des docs officielles, et cite ses sources. Choisissez une question et regardez-le chercher.","dbFound":"Passages les plus proches","live":"Essayer en ligne","code":"Voir le code","sfText":"Suit les dépenses face aux budgets, et un modèle de langage transforme les chiffres en conseils.","sfAlt":"Tableau de bord Smart Finance avec solde, revenus, dépenses et transactions récentes.","fnText":"Visez un billet FCFA avec votre téléphone pour le vérifier. L’app est construite, et je passe ensuite à l’entraînement du modèle de vision.","fnAlt":"Un cadre de caméra qui scanne un billet.","wip":"En cours","tbText":"Des tableaux à glisser-déposer pour les équipes, avec des comptes et leur propre back end.","alsoH":"Aussi sur GitHub","rsText":"Une boutique en ligne avec panier et paiement, en React et Firebase.","abText":"Une app mobile de réservation, en React Native. En cours.","askH":"Interrogez mon IA","askP":"Elle cherche dans mes projets selon le sens, répond avec ce qu’elle trouve et montre ses sources.","askLabel":"Votre question","askPh":"Avez-vous construit un RAG ?","askGo":"Demander","searching":"Recherche dans mes projets…","sources":"Sources :","hireH":"Vous recrutez","hireP":"Pour un poste fullstack ou IA, sur site ou à distance. Je travaille en français et en anglais.","hireGo":"Parlez-moi du poste","buildH":"Vous avez un produit à construire","buildP":"Une app web ou mobile, ou une fonction IA dans un produit que vous avez déjà.","buildGo":"Parlez-moi du projet","endH":"Construisons quelque chose ensemble"},"steps":[{"name":"Interface","text":"Ce que les gens voient et touchent. Tout doit sembler évident, sur ordinateur comme sur téléphone.","tools":"Angular, React, React Native","proof":"Dans AI Careers Advisor, Taskboard et Airbnb Lite"},{"name":"API","text":"Là où vivent les règles : qui peut se connecter, ce qu’il peut faire et ce qui se passe ensuite.","tools":"FastAPI, Spring Boot, Node.js","proof":"Dans AI Careers Advisor, Smart Finance et Taskboard"},{"name":"Données","text":"Ce dont le produit se souvient. Si cette couche est fausse, rien au-dessus ne peut être juste.","tools":"PostgreSQL, MySQL, MongoDB","proof":"Dans AI Careers Advisor, Smart Finance et Taskboard"},{"name":"Vecteurs","text":"Chercher par le sens, pas par mot-clé. Les idées semblables sont proches, donc le bon passage est facile à trouver. Ce nuage est la vraie mémoire de DocuBot.","tools":"Embeddings, pgvector, Chroma","proof":"Dans DocuBot et AI Careers Advisor"},{"name":"Modèle","text":"Il lit ce que la recherche a trouvé et rédige la réponse. Mon travail : lui donner les bons faits et lui faire citer ses sources.","tools":"Gemini, Llama","proof":"Dans DocuBot, AI Careers Advisor et Smart Finance"}],"qa":[{"q":"Avez-vous construit un RAG ?","a":"Oui, deux. DocuBot cherche dans 401 passages de documentation officielle et cite ceux qu’il a utilisés. AI Careers Advisor utilise pgvector et Gemini pour orienter les gens vers les métiers de l’IA.","s":"DocuBot, AI Careers Advisor"},{"q":"Pouvez-vous livrer un produit entier ?","a":"Oui. Taskboard a une interface React, sa propre API Spring Boot et une base PostgreSQL. Smart Finance ajoute Docker et un build automatisé.","s":"Taskboard, Smart Finance"},{"q":"Faites-vous des apps mobiles ?","a":"Oui, en React Native. Fake Note Checker est en construction pour vérifier les billets avec la caméra du téléphone, et Airbnb Lite est une app de réservation.","s":"Fake Note Checker, Airbnb Lite"},{"q":"Que voulez-vous apprendre ensuite ?","a":"À mesurer les réponses. DocuBot n’a pas encore de jeu de test, donc je commence par là. Ensuite, un modèle de vision pour Fake Note Checker.","s":"DocuBot, Fake Note Checker"},{"q":"Où travaillez-vous ?","a":"Je suis basé à Douala, au Cameroun, et ouvert au travail à distance. Je parle français et anglais.","s":"À propos de moi"}],"none":"Je ne trouve pas ça dans mes projets, donc je préfère ne pas deviner. Écrivez-moi et je vous répondrai moi-même."}};
+
+function shapes() {
+  let seed = 7;
+  const R = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const G = () => (R() + R() + R() - 1.5) / 1.5;
+  const ball = (c, r) => { const u = R() * 2 - 1, a = R() * 6.2832, s = Math.sqrt(1 - u * u); return [c[0] + r * s * Math.cos(a), c[1] + r * u, c[2] + r * s * Math.sin(a)]; };
+  const seg = (a, b) => { const k = R(); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+  const box = (x, y, w, h, z) => { const p = R() * 2 * (w + h); if (p < w) return [x + p, y, z]; if (p < w + h) return [x + w, y - (p - w), z]; if (p < 2 * w + h) return [x + p - w - h, y - h, z]; return [x, y - (p - 2 * w - h), z]; };
+  const fill = (x, y, w, h, z) => { const g = 0.034; return [x + Math.round(R() * w / g) * g, y - Math.round(R() * h / g) * g, z]; };
+  const make = (parts) => {
+    const tot = parts.reduce((s, p) => s + p[0], 0), out = new Float32Array(N * 3);
+    let n = 0;
+    parts.forEach((p, j) => { const c = j === parts.length - 1 ? N - n : Math.round(N * p[0] / tot); for (let i = 0; i < c && n < N; i++, n++) out.set(p[1](), n * 3); });
+    for (let i = N - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); for (let k = 0; k < 3; k++) { const t = out[i * 3 + k]; out[i * 3 + k] = out[j * 3 + k]; out[j * 3 + k] = t; } }
+    return out;
+  };
+  const ui = [[8, () => box(-1.5, 0.95, 2.7, 1.85, 0)], [4, () => box(-1.5, 0.95, 2.7, 1.85, -0.16)], [2.5, () => seg([-1.5, 0.74, 0], [1.2, 0.74, 0])]];
+  [-1.4, -1.3, -1.2].forEach((x) => ui.push([0.5, () => ball([x, 0.845, 0], 0.028)]));
+  [0.6, 0.4, 0.2, 0, -0.2].forEach((y, i) => ui.push([1.1, () => fill(-1.38, y, i % 2 ? 0.32 : 0.44, 0.07, 0.02)]));
+  ui.push([5, () => fill(-0.76, 0.6, 1.8, 0.42, 0.05)]);
+  [0.25, 0.5, 0.38, 0.66, 0.52, 0.78].forEach((h, i) => ui.push([h * 4.5, () => fill(-0.74 + i * 0.2, -0.78 + h * 0.9, 0.12, h * 0.9, 0.05)]));
+  ui.push([4, () => box(0.86, 0.3, 0.6, 1.16, 0.42)], [2, () => box(0.86, 0.3, 0.6, 1.16, 0.35)], [2.2, () => fill(0.94, 0.2, 0.44, 0.32, 0.44)]);
+  [-0.2, -0.34, -0.48].forEach((y) => ui.push([0.9, () => fill(0.94, y, 0.44, 0.07, 0.44)]));
+  ui.push([1, () => fill(0.94, -0.66, 0.44, 0.1, 0.46)]);
+
+  const api = [[16, () => ball([0, 0, 0], 0.36)], [5, () => ball([0, 0, 0], 0.22)]];
+  const sat = []; for (let i = 0; i < 14; i++) { const u = 1 - 2 * (i + 0.5) / 14, a = i * 2.39996, s = Math.sqrt(1 - u * u); sat.push([1.3 * s * Math.cos(a), 1.12 * u, 1.3 * s * Math.sin(a)]); }
+  sat.forEach((p, i) => {
+    api.push([2.2, () => ball(p, 0.085)], [2.6, () => seg([p[0] * 0.28, p[1] * 0.28, p[2] * 0.28], p)]);
+    const q = sat[(i + 5) % 14];
+    api.push([2.4, () => { const m = seg(p, q), l = Math.hypot(m[0], m[1], m[2]) || 1, r = 1.27 / l; return [m[0] * r, m[1] * r * 0.9, m[2] * r]; }]);
+  });
+
+  const db = [];
+  [0.72, 0, -0.72].forEach((y) => {
+    const ring = (r, yy) => () => { const a = R() * 6.2832; return [r * Math.cos(a), yy, r * Math.sin(a)]; };
+    db.push([4, ring(1.02, y + 0.26)], [4, ring(1.02, y - 0.26)], [1.5, ring(0.68, y + 0.26)], [1, ring(0.34, y + 0.26)]);
+    db.push([7, () => { const a = Math.floor(R() * 60) / 60 * 6.2832; return [1.02 * Math.cos(a), y - 0.2 + Math.floor(R() * 7) * 0.066, 1.02 * Math.sin(a)]; }]);
+    db.push([2.4, () => { const a = Math.floor(R() * 24) / 24 * 6.2832, r = 0.34 + R() * 0.68; return [r * Math.cos(a), y + 0.26, r * Math.sin(a)]; }]);
+  });
+
+  const near = [], at = (i) => [D.v[i * 4] / 99 * 1.42, D.v[i * 4 + 1] / 99 * 1.25, D.v[i * 4 + 2] / 99 * 1.3];
+  for (let i = 0; i < 401; i++) { const a = at(i), o = []; for (let j = 0; j < 401; j++) if (j !== i) { const b = at(j); o.push([Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), j]); } o.sort((x, y) => x[0] - y[0]); near.push([a, at(o[1][1])], [a, at(o[4][1])]); }
+  const vec = [[0.7, () => { const e = near[Math.floor(R() * near.length)]; return seg(e[0], e[1]); }], [1, () => { const i = Math.floor(R() * 401) * 4, s = R() < 0.55 ? 0.018 : 0.11; return [D.v[i] / 99 * 1.42 + G() * s, D.v[i + 1] / 99 * 1.25 + G() * s, D.v[i + 2] / 99 * 1.3 + G() * s]; }]];
+
+  const net = [], L = [[4, 1], [5, 2], [5, 2], [3, 1], [1, 1]].map((g, i) => { const o = []; for (let a = 0; a < g[0]; a++) for (let b = 0; b < g[1]; b++) o.push([-1.4 + i * 0.7, (a - (g[0] - 1) / 2) * 0.56, (b - (g[1] - 1) / 2) * 0.9]); return o; });
+  L.forEach((l) => l.forEach((p) => net.push([4.4, () => ball(p, 0.1)])));
+  for (let i = 0; i < 4; i++) L[i].forEach((p, a) => L[i + 1].forEach((q, b) => { if (i > 1 || (a + b) % 2 === 0) net.push([1.7, () => seg(p, q)]); }));
+  const word = (txt) => {
+    const c = document.createElement('canvas'); c.width = 900; c.height = 260;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = '700 200px Sora, Arial, sans-serif'; const k = Math.min(1, 860 / x.measureText(txt).width); x.font = '700 ' + Math.round(200 * k) + 'px Sora, Arial, sans-serif'; x.fillText(txt, 450, 130);
+    const d = x.getImageData(0, 0, 900, 260).data, o = [], on = (a, b) => d[(b * 900 + a) * 4 + 3] > 128;
+    for (let b = 2; b < 258; b += 2) for (let a = 2; a < 898; a += 2) if (on(a, b)) { o.push([a, b]); if (!on(a - 2, b) || !on(a + 2, b) || !on(a, b - 2) || !on(a, b + 2)) o.push([a, b], [a, b], [a, b]); }
+    if (!o.length) return [[1, () => ball([0, 0, 0], 1)]];
+    return [[1, () => { const p = o[Math.floor(R() * o.length)]; return [(p[0] - 450) / 255, (130 - p[1]) / 255, (R() < 0.5 ? 0.07 : -0.07)]; }]];
+  };
+  return [ui, api, db, vec, net, word('Hello'), word('Bonjour')].map(make);
+}
+
+const VS = 'attribute vec3 a,b;attribute vec4 s;uniform float t,m,asp,px,sc,al,ha;uniform vec2 rot,off;uniform vec3 hp;varying vec4 c;void main(){float k=clamp(m*1.7-s.x*.7,0.,1.);k=k*k*(3.-2.*k);vec3 p=mix(a,b,k);float sky=step(1.5,s.y);float e=sin(k*3.14159)*(1.-sky);p+=e*(vec3(s.y,s.z,s.w)-.5)*1.5;p+=.007*sin(t*1.4+s.yzw*50.);float w=pow(max(0.,sin(p.x*1.6+p.y*.9-t*1.5)),18.)*(1.-sky)*(1.-ha);vec3 q=p-hp;float hot=ha*(1.-sky)*exp(-dot(q,q)*9.);w=max(w,hot);float h=clamp(.5+p.y*.34+p.x*.16,0.,1.);float cy=cos(rot.x),sy=sin(rot.x),cx=cos(rot.y),sx=sin(rot.y);p=vec3(p.x*cy+p.z*sy,p.y,p.z*cy-p.x*sy);p=vec3(p.x,p.y*cx-p.z*sx,p.z*cx+p.y*sx);float z=4.4-p.z;float f=2.5/max(z,.6);gl_Position=vec4(p.x*f*sc/asp+off.x,p.y*f*sc+off.y,0.,1.);vec3 col=mix(vec3(.24,.27,1.),vec3(.34,.80,1.),h);col=mix(col,vec3(1.,.74,.28),clamp(w*1.1,0.,1.));float dep=clamp(1.25-(z-3.)*.33,.22,1.);c=vec4(col,(.72+.28*w)*dep*(1.-e*.35)*mix(al*(1.-ha*.35*(1.-hot)),.45,sky));gl_PointSize=px*f*(1.+s.z*.9+w*.8)*mix(1.,.9,sky);}';
+const FS = 'precision mediump float;varying vec4 c;uniform float g;void main(){float d=length(gl_PointCoord-.5)*2.;float a=g>.5?pow(max(0.,1.-d),2.5)*.10:smoothstep(1.,.25,d);gl_FragColor=vec4(c.rgb,c.a*a);}';
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { i: 4, play: true, q: 0, lang: 'en', text: '', a: 0, n: 9999, busy: false };
+    this.setGl = (el) => { this.gl = el; };
+    this.setMap = (el) => { this.map = el; };
+    this.setStage = (el) => { this.stage = el; };
+    this.sec = [];
+    this.refs_ = []; for (let i = 0; i < 10; i++) this.refs_.push((el) => { this.sec[i] = el; });
+    this.mouse = [0, 0]; this.look = [0, 0];
+    this.from = 4; this.to = 4; this.mt = -9e9; this.cyc = 0; this.hero = 4; this.sel = 0; this.qt = -9e9; this.tick = 0;
+    this.cur = [0.45, 0.15, 0.76, 1, 0, 1]; this.hp = [0, 0, 0]; this.asked = false;
+  }
+  componentDidMount() {
+    this.mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    this.still = this.mq.matches;
+    this.onMq = () => { this.still = this.mq.matches; };
+    if (this.mq.addEventListener) this.mq.addEventListener('change', this.onMq);
+    this.onMove = (e) => { this.mouse = [e.clientX / window.innerWidth * 2 - 1, Math.min(1, e.clientY / Math.min(window.innerHeight, 900) * 2 - 1)]; };
+    window.addEventListener('pointermove', this.onMove, { passive: true });
+    this.initGl();
+    this.aim(0);
+    this.t0 = performance.now(); this.cyc = this.t0;
+    const loop = (now) => { this.raf = requestAnimationFrame(loop); this.frame(now); };
+    this.raf = requestAnimationFrame(loop);
+  }
+  componentWillUnmount() {
+    cancelAnimationFrame(this.raf); clearTimeout(this.w1); clearInterval(this.w2);
+    window.removeEventListener('pointermove', this.onMove);
+    if (this.mq && this.mq.removeEventListener) this.mq.removeEventListener('change', this.onMq);
+  }
+  frame(now) {
+    const t = this.still ? 6 : (now - this.t0) / 1000 + 6;
+    this.tick++;
+    if (this.state.play && !this.still && now - this.cyc > HOLD) { this.cyc = now; this.hero = (this.hero + 1) % 5; this.setState({ i: this.hero }); }
+    const tall = window.innerHeight > 1800;
+    this.fitStage(tall);
+    if (tall) { if (this.tick % 3 === 1) this.drawAll(t); } else this.drawOne(t, now);
+    this.drawMap(t, now);
+  }
+  fitStage(tall) {
+    const s = this.stage; if (!s) return;
+    const key = tall ? 'tall' : window.innerHeight; if (this.key === key) return; this.key = key; if (tall !== !!this.state.tall) this.setState({ tall: tall });
+    if (tall) { s.style.position = 'absolute'; s.style.height = '100%'; s.style.width = '100%'; s.style.marginBottom = '0'; }
+    else { const h = Math.max(420, window.innerHeight); s.style.position = 'sticky'; s.style.width = 'auto'; s.style.height = h + 'px'; s.style.marginBottom = -h + 'px'; }
+  }
+  look_(i, wide) {
+    const say = this.state.lang === 'fr' ? 6 : 5;
+    const right = wide ? [0.42, 0.05, 0.76] : [0, 0.42, 0.4];
+    if (i === 0) return { sh: this.hero, v: wide ? [0.45, 0.15, 0.76, 1, 0, 1] : [0, 0.3, 0.42, 0.45, 0, 1] };
+    if (i >= 1 && i <= 5) return { sh: i - 1, v: [right[0], right[1], right[2], 1, 0, 1] };
+    if (i === 7) return { sh: 3, v: [wide ? 0.48 : 0, wide ? 0 : 0.5, wide ? 0.76 : 0.45, wide ? 1 : 0.22, this.asked ? 1 : 0, 1] };
+    if (i === 9) return { sh: say, v: [0, 0.2, wide ? 1.25 : 0.52, 1, 0, 0.45] };
+    return { sh: 3, v: [0, 0, 1.5, 0.3, 0, 1] };
+  }
+  size(el, max) {
+    let d = Math.min(window.devicePixelRatio || 1, 2);
+    if (max) d = Math.min(d, max / Math.max(1, el.clientHeight));
+    const w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d);
+    if (w && h && (el.width !== w || el.height !== h)) { el.width = w; el.height = h; }
+    return d;
+  }
+  initGl() {
+    const el = this.gl; if (!el) return;
+    const g = el.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true }); if (!g) return;
+    const sh = (ty, src) => { const o = g.createShader(ty); g.shaderSource(o, src); g.compileShader(o); return o; };
+    const p = g.createProgram(); g.attachShader(p, sh(g.VERTEX_SHADER, VS)); g.attachShader(p, sh(g.FRAGMENT_SHADER, FS)); g.linkProgram(p);
+    if (!g.getProgramParameter(p, g.LINK_STATUS)) return;
+    g.useProgram(p); this.g = g; this.u = {};
+    ['t', 'm', 'asp', 'px', 'sc', 'al', 'ha', 'hp', 'rot', 'off', 'g'].forEach((k) => { this.u[k] = g.getUniformLocation(p, k); });
+    this.at = { a: g.getAttribLocation(p, 'a'), b: g.getAttribLocation(p, 'b'), s: g.getAttribLocation(p, 's') };
+    const sky = new Float32Array(SKY * 3); for (let i = 0; i < SKY; i++) { sky[i * 3] = (Math.random() - 0.5) * 12; sky[i * 3 + 1] = (Math.random() - 0.5) * 6; sky[i * 3 + 2] = -1 - Math.random() * 3; }
+    this.buf = shapes().map((f) => { const all = new Float32Array((N + SKY) * 3); all.set(f); all.set(sky, N * 3); const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, all, g.STATIC_DRAW); return b; });
+    const s = new Float32Array((N + SKY) * 4); for (let i = 0; i < s.length; i++) s[i] = Math.random(); for (let i = N; i < N + SKY; i++) s[i * 4 + 1] = 2;
+    const sb = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, sb); g.bufferData(g.ARRAY_BUFFER, s, g.STATIC_DRAW);
+    g.enableVertexAttribArray(this.at.s); g.vertexAttribPointer(this.at.s, 4, g.FLOAT, false, 0, 0);
+    g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE); g.clearColor(0.0275, 0.0392, 0.1176, 1);
+    this.bind(this.from, this.to);
+  }
+  bind(a, b) {
+    const g = this.g; if (!g) return;
+    [['a', a], ['b', b]].forEach((x) => { g.bindBuffer(g.ARRAY_BUFFER, this.buf[x[1]]); g.enableVertexAttribArray(this.at[x[0]]); g.vertexAttribPointer(this.at[x[0]], 3, g.FLOAT, false, 0, 0); });
+  }
+  paint(t, m, w, h, d, v) {
+    const g = this.g, u = this.u, r = v[5];
+    g.uniform1f(u.t, t); g.uniform1f(u.m, m); g.uniform1f(u.asp, w / h); g.uniform1f(u.al, v[3]); g.uniform1f(u.ha, v[4]); g.uniform3f(u.hp, this.hp[0], this.hp[1], this.hp[2]);
+    g.uniform2f(u.rot, (Math.sin(t * 0.32) * 0.62 + this.look[0] * 0.35) * r, (0.2 + Math.sin(t * 0.23) * 0.1 + this.look[1] * 0.2) * r);
+    g.uniform2f(u.off, v[0], v[1]); g.uniform1f(u.sc, v[2]);
+    const k = Math.min(1, h / d / 700);
+    g.uniform1f(u.px, 15 * d * k); g.uniform1f(u.g, 1); g.drawArrays(g.POINTS, 0, N);
+    g.uniform1f(u.px, 2.7 * d * Math.max(0.8, k)); g.uniform1f(u.g, 0); g.drawArrays(g.POINTS, 0, N + SKY);
+  }
+  ease() { for (let k = 0; k < 2; k++) this.look[k] += (this.mouse[k] - this.look[k]) * 0.05; }
+  drawOne(t, now) {
+    const g = this.g, el = this.gl; if (!g || !el) return;
+    const mid = window.innerHeight * 0.52; let on = 0;
+    this.sec.forEach((s, i) => { if (!s) return; const r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) on = i; });
+    const wide = el.clientWidth > 900, want = this.look_(on, wide);
+    let m = this.still ? 1 : Math.min(1, (now - this.mt) / MORPH);
+    if (want.sh !== this.to && m >= 0.95) { this.from = this.to; this.to = want.sh; this.mt = now; m = this.still ? 1 : 0; this.bind(this.from, this.to); }
+    const e = this.still ? 1 : 0.07;
+    for (let k = 0; k < 6; k++) this.cur[k] += (want.v[k] - this.cur[k]) * e;
+    this.ease();
+    const d = this.size(el);
+    g.viewport(0, 0, el.width, el.height); g.clear(g.COLOR_BUFFER_BIT);
+    this.paint(t, m, el.width, el.height, d, this.cur);
+  }
+  drawAll(t) {
+    const g = this.g, el = this.gl; if (!g || !el) return;
+    const d = this.size(el, 8000), box = el.getBoundingClientRect(), z = box.width / el.clientWidth || 1;
+    this.ease(); g.viewport(0, 0, el.width, el.height); g.clear(g.COLOR_BUFFER_BIT);
+    this.sec.forEach((s, i) => {
+      if (!s || i === 6 || i === 8) return;
+      const r = s.getBoundingClientRect(), w = this.look_(i, el.clientWidth > 900), h = r.height / z * d;
+      this.bind(w.sh, w.sh);
+      g.viewport(0, Math.round(el.height - (r.bottom - box.top) / z * d), el.width, Math.round(h));
+      this.paint(t, 1, el.width, h, d, w.v);
+    });
+    this.key2 = 1; this.bind(this.from, this.to);
+  }
+  drawMap(t, now) {
+    const el = this.map; if (!el) return;
+    const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > window.innerHeight + 50) return;
+    const d = this.size(el), x = el.getContext('2d'), W = el.width / d, H = el.height / d; if (!W) return;
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H);
+    const a = t * 0.16, ca = Math.cos(a), sa = Math.sin(a), S = Math.min(W * 0.38, H * 0.44), tilt = 0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
+    const P = (p0, p1, p2) => { const X = p0 / 99, Y = p1 / 99, Z = p2 / 99, x1 = X * ca + Z * sa, z1 = Z * ca - X * sa, y1 = Y * ct - z1 * st, z2 = z1 * ct + Y * st, f = 3.2 / (3.2 - z2); return [W / 2 + x1 * S * f, H * 0.46 - y1 * S * f, f]; };
+    const C = ['98,208,255', '134,128,255', '255,194,77'];
+    x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < D.v.length; i += 4) {
+      const p = P(D.v[i], D.v[i + 1], D.v[i + 2]), k = Math.max(0.25, Math.min(1, (p[2] - 0.7) * 1.5)), c = C[D.v[i + 3]];
+      x.fillStyle = 'rgba(' + c + ',' + 0.14 * k + ')'; x.beginPath(); x.arc(p[0], p[1], 8 * p[2], 0, 7); x.fill();
+      x.fillStyle = 'rgba(' + c + ',' + (0.4 + 0.6 * k) + ')'; x.beginPath(); x.arc(p[0], p[1], 2.4 * p[2], 0, 7); x.fill();
+    }
+    const Q = D.q[this.sel], o = P(Q.p[0], Q.p[1], Q.p[2]), age = this.still ? 9 : (now - this.qt) / 1000;
+    Q.top.forEach((h, j) => {
+      const e = Math.max(0, Math.min(1, age * 1.6 - j * 0.22)); if (!e) return;
+      const i = h.i * 4, p = P(D.v[i], D.v[i + 1], D.v[i + 2]);
+      x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(o[0], o[1]); x.lineTo(o[0] + (p[0] - o[0]) * e, o[1] + (p[1] - o[1]) * e); x.stroke();
+      if (e === 1) { x.fillStyle = 'rgba(255,255,255,.22)'; x.beginPath(); x.arc(p[0], p[1], 13, 0, 7); x.fill(); x.fillStyle = '#FFFFFF'; x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fill(); }
+    });
+    const pu = this.still ? 0.4 : (t * 0.7) % 1;
+    x.strokeStyle = 'rgba(255,255,255,' + (1 - pu) + ')'; x.lineWidth = 2; x.beginPath(); x.arc(o[0], o[1], 9 + pu * 26, 0, 7); x.stroke();
+    x.strokeStyle = '#FFFFFF'; x.lineWidth = 3; x.beginPath(); x.arc(o[0], o[1], 8, 0, 7); x.stroke();
+    x.globalCompositeOperation = 'source-over';
+  }
+  aim(a) {
+    const i = [30, 391, 200, 76, 330][a < 0 ? 0 : a] * 4;
+    this.hp = [D.v[i] / 99 * 1.42, D.v[i + 1] / 99 * 1.25, D.v[i + 2] / 99 * 1.3];
+  }
+  ask(a) {
+    clearTimeout(this.w1); clearInterval(this.w2);
+    this.asked = a >= 0; this.aim(a);
+    if (this.still) { this.setState({ a: a, n: 9999, busy: false }); return; }
+    this.setState({ a: a, n: 0, busy: true });
+    this.w1 = setTimeout(() => {
+      this.w2 = setInterval(() => {
+        const len = this.answer().length, n = this.state.n + 3;
+        if (n >= len) { clearInterval(this.w2); this.setState({ n: 9999, busy: false }); } else this.setState({ n: n });
+      }, 28);
+    }, 900);
+  }
+  answer() { const L = TX[this.state.lang]; return this.state.a < 0 ? L.none : L.qa[this.state.a].a; }
+  match(s) {
+    const w = s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z]+/);
+    let best = -1, top = 0;
+    TX.keys.forEach((k, i) => { const n = w.filter((x) => k.indexOf(x) > -1).length; if (n > top) { top = n; best = i; } });
+    return best;
+  }
+  renderVals() {
+    const st = this.state, L = TX[st.lang], full = this.answer(), r = this.refs_;
+    const chip = (on) => 'min-height:48px;padding:11px 18px;border-radius:14px;font:inherit;font-size:17px;line-height:1.35;text-align:left;cursor:pointer;color:#F1F3FF;' + (on ? 'background:#3D63FF;border:1px solid #3D63FF;font-weight:600' : 'background:transparent;border:1px solid #3A4585');
+    return {
+      lang: st.lang, t: L.t, stepH: st.tall ? '530px' : '780px',
+      setGl: this.setGl, setMap: this.setMap, setStage: this.setStage, s0: r[0], s6: r[6], s7: r[7], s8: r[8], s9: r[9],
+      flip: () => { clearTimeout(this.w1); clearInterval(this.w2); this.setState({ lang: st.lang === 'en' ? 'fr' : 'en', n: 9999, busy: false }); },
+      lays: L.steps.map((n, i) => {
+        const on = i === st.i;
+        return { name: n.name, tools: n.tools, href: '#layer-' + (i + 1),
+          st: 'display:block;align-self:start;padding:10px 0;text-decoration:none;color:' + (on ? '#FFFFFF' : '#AEB7DC'),
+          bar: 'display:block;height:2px;transform-origin:left;background:#FFC24D;' + (on ? (st.play ? 'animation:fill ' + HOLD + 'ms linear both' : '') : 'transform:scaleX(0)') };
+      }),
+      steps: L.steps.map((n, i) => ({ id: 'layer-' + (i + 1), ref: r[i + 1], name: n.name, text: n.text, tools: n.tools, proof: n.proof })),
+      toggle: () => { this.cyc = performance.now(); this.setState({ play: !st.play }); },
+      playLabel: st.play ? L.t.pause : L.t.play,
+      asks: D.q.map((q, i) => ({ q: q.q, on: i === st.q ? 'true' : 'false', pick: () => { this.sel = i; this.qt = performance.now(); this.setState({ q: i }); }, st: chip(i === st.q) })),
+      top: D.q[st.q].top.slice(0, 3),
+      text: st.text, typing: (e) => this.setState({ text: e.target.value }),
+      send: (e) => { e.preventDefault(); const s = st.text.trim(); if (!s) return; this.custom = s; this.ask(this.match(s)); this.setState({ text: '' }); },
+      sugg: L.qa.map((q, i) => ({ q: q.q, pick: () => { this.custom = ''; this.ask(i); } })),
+      busy: st.busy ? 'true' : 'false',
+      ansQ: this.custom || (st.a < 0 ? '' : L.qa[st.a].q),
+      ansT: st.busy && st.n === 0 ? L.t.searching : full.slice(0, st.n),
+      ansDone: !st.busy && st.a >= 0,
+      ansSrc: st.a < 0 ? '' : L.t.sources + ' ' + L.qa[st.a].s
+    };
+  }
+}
+</script>
+</body>
+</html>

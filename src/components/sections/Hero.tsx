@@ -1,112 +1,129 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Button } from "@/components/ui/Button";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { SiteHeader } from "@/components/sections/SiteHeader";
+import { hero } from "@/content/hero";
+import { useIsVisible } from "@/lib/hooks/useIsVisible";
+import { REDUCED_MOTION, useMediaQuery } from "@/lib/hooks/useMediaQuery";
 
-const NeuralNetwork = dynamic(
-  () =>
-    import("@/components/three/NeuralNetwork").then((mod) => mod.NeuralNetwork),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full w-full items-center justify-center">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted">
-          Loading model…
-        </span>
-      </div>
-    ),
-  },
+const ParticleScene = dynamic(
+  () => import("@/components/particles/ParticleScene").then((mod) => mod.ParticleScene),
+  { ssr: false },
 );
 
-const EASE = [0.16, 1, 0.3, 1] as const;
+/** Time on each layer. It also sets the length of the bar's fill animation. */
+const LAYER_MS = 5200;
 
-const container = {
-  hidden: {},
-  show: {
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.15,
-    },
-  },
+const SCENE_VIEWS = {
+  wide: { x: 0.45, y: 0.15, scale: 0.76, opacity: 1 },
+  narrow: { x: 0, y: 0.3, scale: 0.42, opacity: 0.45 },
 };
 
-const item = {
-  hidden: { opacity: 0, y: 24 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } },
-};
+const focusStyle =
+  "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber";
 
 export function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const visible = useIsVisible(sectionRef);
+  const reducedMotion = useMediaQuery(REDUCED_MOTION);
+  const [current, setCurrent] = useState(hero.layers.length - 1);
+  const [playing, setPlaying] = useState(true);
+  const touring = playing && visible && !reducedMotion;
+
+  // One timer moves both the scene and the bar, so they cannot drift apart.
+  useEffect(() => {
+    if (!touring) return;
+    const timer = setTimeout(() => setCurrent((current + 1) % hero.layers.length), LAYER_MS);
+    return () => clearTimeout(timer);
+  }, [touring, current]);
+
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden pt-24">
-      <div className="mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-16 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-12 lg:px-12">
-        <motion.div
-          variants={container}
-          initial="hidden"
-          animate="show"
-          className="flex flex-col items-start gap-6"
+    <section
+      id="top"
+      ref={sectionRef}
+      className="relative flex min-h-[860px] flex-col bg-night font-body text-lg leading-[1.55] text-ice"
+    >
+      <div className="absolute inset-0">
+        <div className="sticky top-0 h-svh max-h-full min-h-[420px]">
+          <ParticleScene
+            shape={hero.layers[current].shape}
+            views={SCENE_VIEWS}
+            active={visible}
+            label={hero.sceneLabel}
+          />
+        </div>
+      </div>
+      {/* Darkens the scene behind the text: all over on small screens, on the left on large ones. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-night/60 min-[901px]:bg-transparent min-[901px]:bg-[linear-gradient(90deg,rgba(7,10,30,0.7)_0%,rgba(7,10,30,0)_46%)]"
+      />
+
+      <SiteHeader />
+
+      <div className="relative flex flex-auto flex-col justify-center px-[5%] py-6">
+        <h1 className="mb-6 font-heading text-[clamp(42px,7vw,98px)] leading-none font-semibold tracking-[-0.055em]">
+          {hero.title[0]}
+          <br />
+          {hero.title[1]}
+        </h1>
+        <p className="mb-8 max-w-[470px] text-[21px] leading-normal text-pretty text-ice-muted">
+          {hero.intro}
+        </p>
+        <div className="flex flex-wrap gap-3.5">
+          <a
+            href={hero.primaryAction.href}
+            className={`rounded-full bg-azure px-7 py-[15px] font-semibold text-white transition-colors hover:bg-azure-bright ${focusStyle}`}
+          >
+            {hero.primaryAction.label}
+          </a>
+          <a
+            href={hero.secondaryAction.href}
+            className={`rounded-full border border-control-edge bg-night/60 px-[27px] py-3.5 font-semibold transition-colors hover:text-amber ${focusStyle}`}
+          >
+            {hero.secondaryAction.label}
+          </a>
+        </div>
+      </div>
+
+      <div className="relative px-[5%] pb-7">
+        <div className="grid grid-cols-2 gap-x-5 gap-y-2 min-[901px]:grid-cols-5">
+          {hero.layers.map((layer, index) => {
+            const isCurrent = index === current;
+            return (
+              <a
+                key={layer.shape}
+                href={layer.href}
+                className={`block self-start py-2.5 hover:text-white ${focusStyle} ${
+                  isCurrent ? "text-white" : "text-ice-dim"
+                }`}
+              >
+                <span aria-hidden="true" className="mb-3.5 block h-0.5 overflow-hidden bg-track">
+                  <span
+                    className={`block h-0.5 origin-left bg-amber ${isCurrent ? "" : "scale-x-0"}`}
+                    style={
+                      isCurrent && touring
+                        ? { animation: `layer-fill ${LAYER_MS}ms linear both` }
+                        : undefined
+                    }
+                  />
+                </span>
+                <span className="block font-heading text-lg leading-[1.55] font-semibold">
+                  {layer.name}
+                </span>
+                <span className="mt-0.5 block text-base leading-[1.4]">{layer.tools}</span>
+              </a>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPlaying((value) => !value)}
+          className={`mt-2.5 min-h-11 cursor-pointer text-base text-ice-dim motion-reduce:hidden ${focusStyle}`}
         >
-          <motion.span
-            variants={item}
-            className="font-mono text-xs uppercase tracking-[0.2em] text-bio"
-          >
-            Full-Stack &amp; Mobile Engineer
-          </motion.span>
-
-          <motion.div variants={item}>
-            <p className="font-mono text-sm text-muted">Hi, I&apos;m</p>
-            <h1 className="mt-1 font-display text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
-              Placide Rigole Foleu
-            </h1>
-          </motion.div>
-
-          <motion.p
-            variants={item}
-            className="max-w-lg text-xl font-medium leading-snug text-foreground/90 sm:text-2xl"
-          >
-            Building products end-to-end — web, mobile, and the models behind
-            them.
-          </motion.p>
-
-          <motion.p
-            variants={item}
-            className="max-w-lg text-base leading-relaxed text-muted sm:text-lg"
-          >
-            I design and ship full-stack and mobile applications, with a growing
-            focus on applying machine learning to real products — not just
-            experiments in a notebook.
-          </motion.p>
-
-          <motion.div
-            variants={item}
-            className="mt-2 flex flex-col gap-4 sm:flex-row"
-          >
-            <Button href="#projects" variant="primary">
-              View my work
-            </Button>
-            <Button href="#contact" variant="secondary">
-              Get in touch
-            </Button>
-          </motion.div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.94 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.9, ease: EASE, delay: 0.35 }}
-          className="relative aspect-square w-full rounded-3xl border border-panel-border bg-panel"
-        >
-          <div
-            className="absolute inset-0 overflow-hidden rounded-3xl"
-            aria-hidden="true"
-          >
-            <NeuralNetwork />
-          </div>
-          <span className="sr-only">
-            Rotating 3D visualization of a feed-forward neural network, with
-            light pulses traveling along connections between layers of nodes.
-          </span>
-        </motion.div>
+          {playing ? hero.pause : hero.play}
+        </button>
       </div>
     </section>
   );

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@source not "../../portfolio-design";
 
 :root {
 
@@ -32,6 +33,45 @@
   --font-display: var(--font-space-grotesk);
   --font-sans: var(--font-plex-sans);
   --font-mono: var(--font-plex-mono);
+}
+
+/* Redesign tokens. The ones above belong to the old sections and go away with them. */
+@theme {
+  --color-night: #070A1E;        /* page background */
+  --color-card: #0C1130;
+  --color-card-edge: #28316A;
+  --color-media-edge: #3A4585;   /* images and small buttons */
+  --color-control-edge: #4A5594; /* main buttons and inputs */
+  --color-track: #2B3468;        /* empty part of a progress bar */
+
+  --color-ice: #F1F3FF;          /* text, from brightest to dimmest */
+  --color-ice-soft: #E4E8FC;
+  --color-ice-muted: #D3D9F5;
+  --color-ice-dim: #AEB7DC;
+
+  --color-azure: #3D63FF;
+  --color-azure-bright: #5C7DFF;
+  --color-amber: #FFC24D;
+}
+
+@theme inline {
+  --font-heading: var(--font-sora);
+  --font-body: var(--font-instrument-sans);
+}
+
+@keyframes layer-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {

@@ -1,0 +1,293 @@
+import { FRAGMENT_SHADER, VERTEX_SHADER } from "./shaders";
+import { buildShape, type ShapeName } from "./shapes";
+
+/** Where the shape sits. x and y go from -1 to 1, with 0 in the centre. */
+export type SceneView = { x: number; y: number; scale: number; opacity: number };
+
+type EngineOptions = {
+  particleCount: number;
+  /** Called if the browser takes the WebGL context away. */
+  onContextLost: () => void;
+};
+
+export type ParticleEngine = {
+  canvas: HTMLCanvasElement;
+  setShape: (shape: ShapeName) => void;
+  setView: (view: SceneView) => void;
+  /** Pointer position, from -1 to 1 on each axis. The shape turns slightly towards it. */
+  setPointer: (x: number, y: number) => void;
+  /** Draw only while active. Time stops in between, so nothing jumps on return. */
+  setActive: (active: boolean) => void;
+  /** Still mode: one frame on demand, no movement at all. */
+  setStill: (still: boolean) => void;
+  resize: () => void;
+  destroy: () => void;
+};
+
+const STAR_COUNT = 800;
+const MORPH_MS = 1250;
+const MAX_PIXEL_RATIO = 2;
+const FRAME_MS = 1000 / 60;
+/** The animation starts at a moment where the shapes show a good angle. */
+const START_MS = 6000;
+
+const UNIFORMS = ["t", "m", "asp", "px", "sc", "al", "ha", "hp", "rot", "off", "g"] as const;
+type Uniform = (typeof UNIFORMS)[number];
+
+function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
+  const program = gl.createProgram();
+  const sources = [
+    [gl.VERTEX_SHADER, VERTEX_SHADER],
+    [gl.FRAGMENT_SHADER, FRAGMENT_SHADER],
+  ] as const;
+  for (const [type, source] of sources) {
+    const shader = gl.createShader(type);
+    if (!shader) return null;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    // Only marks it: the shader is freed together with the program.
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
+}
+
+/**
+ * Adds a canvas to `container` and draws the particles in it.
+ * Returns null, leaving the container empty, when WebGL is not available.
+ *
+ * The engine makes its own canvas because destroy() releases the WebGL context,
+ * and a canvas can never get a working context again after that.
+ */
+export function createParticleEngine(
+  container: HTMLElement,
+  { particleCount, onContextLost }: EngineOptions,
+): ParticleEngine | null {
+  const canvas = document.createElement("canvas");
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
+  if (!gl) return null;
+
+  const releaseContext = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
+  const program = createProgram(gl);
+  if (!program) {
+    releaseContext();
+    return null;
+  }
+  gl.useProgram(program);
+
+  const uniforms = Object.fromEntries(
+    UNIFORMS.map((name) => [name, gl.getUniformLocation(program, name)]),
+  ) as Record<Uniform, WebGLUniformLocation | null>;
+  const fromAttribute = gl.getAttribLocation(program, "a");
+  const toAttribute = gl.getAttribLocation(program, "b");
+  const seedAttribute = gl.getAttribLocation(program, "s");
+
+  const total = particleCount + STAR_COUNT;
+
+  const stars = new Float32Array(STAR_COUNT * 3);
+  for (let i = 0; i < STAR_COUNT; i++) {
+    stars[i * 3] = (Math.random() - 0.5) * 12;
+    stars[i * 3 + 1] = (Math.random() - 0.5) * 6;
+    stars[i * 3 + 2] = -1 - Math.random() * 3;
+  }
+
+  // Four random numbers per particle. A second value of 2 tells the shader "star".
+  const seeds = new Float32Array(total * 4);
+  for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
+  for (let i = particleCount; i < total; i++) seeds[i * 4 + 1] = 2;
+  const seedBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, seedBuffer);
+  gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(seedAttribute);
+  gl.vertexAttribPointer(seedAttribute, 4, gl.FLOAT, false, 0, 0);
+
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+  // The page background (#070A1E), so the canvas has no visible edge.
+  gl.clearColor(7 / 255, 10 / 255, 30 / 255, 1);
+
+  const shapeBuffers = new Map<ShapeName, WebGLBuffer>();
+  const getShapeBuffer = (shape: ShapeName) => {
+    const existing = shapeBuffers.get(shape);
+    if (existing) return existing;
+    const positions = new Float32Array(total * 3);
+    positions.set(buildShape(shape, particleCount));
+    positions.set(stars, particleCount * 3);
+    const buffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
+    shapeBuffers.set(shape, buffer);
+    return buffer;
+  };
+
+  let from: ShapeName | null = null;
+  let to: ShapeName | null = null;
+  let wanted: ShapeName | null = null;
+  let view: SceneView | null = null;
+  let targetView: SceneView | null = null;
+  const pointer = [0, 0];
+  const look = [0, 0];
+  let clock = START_MS;
+  let morphStart = -Infinity;
+  let lastFrame = 0;
+  let animationFrame = 0;
+  let active = false;
+  let still = false;
+  let pixelRatio = 1;
+
+  const bindShapes = (a: ShapeName, b: ShapeName) => {
+    const pairs = [
+      [fromAttribute, a],
+      [toAttribute, b],
+    ] as const;
+    for (const [attribute, shape] of pairs) {
+      const buffer = getShapeBuffer(shape);
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      gl.enableVertexAttribArray(attribute);
+      gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 0, 0);
+    }
+  };
+
+  const draw = (elapsed: number) => {
+    if (!wanted || !targetView || !canvas.width || !canvas.height) return;
+
+    if (!to || still) {
+      // First shape, or still mode: show it directly, without a transition.
+      if (to !== wanted || from !== wanted) {
+        from = to = wanted;
+        bindShapes(from, to);
+      }
+      morphStart = -Infinity;
+    }
+    let morph = Math.min(1, (clock - morphStart) / MORPH_MS);
+    if (wanted !== to && morph >= 0.95) {
+      from = to;
+      to = wanted;
+      morphStart = clock;
+      morph = 0;
+      bindShapes(from, to);
+    }
+
+    if (!view || still) {
+      view = { ...targetView };
+    } else {
+      // Same speed on 60 Hz and 120 Hz screens.
+      const ease = 1 - Math.pow(1 - 0.07, elapsed / FRAME_MS);
+      view.x += (targetView.x - view.x) * ease;
+      view.y += (targetView.y - view.y) * ease;
+      view.scale += (targetView.scale - view.scale) * ease;
+      view.opacity += (targetView.opacity - view.opacity) * ease;
+    }
+    const lookEase = 1 - Math.pow(1 - 0.05, elapsed / FRAME_MS);
+    for (let k = 0; k < 2; k++) look[k] = still ? 0 : look[k] + (pointer[k] - look[k]) * lookEase;
+
+    const t = (still ? START_MS : clock) / 1000;
+    const heightFactor = Math.min(1, canvas.height / pixelRatio / 700);
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uniforms.t, t);
+    gl.uniform1f(uniforms.m, morph);
+    gl.uniform1f(uniforms.asp, canvas.width / canvas.height);
+    gl.uniform1f(uniforms.al, view.opacity);
+    gl.uniform1f(uniforms.sc, view.scale);
+    gl.uniform2f(uniforms.off, view.x, view.y);
+    gl.uniform1f(uniforms.ha, 0);
+    gl.uniform3f(uniforms.hp, 0, 0, 0);
+    gl.uniform2f(
+      uniforms.rot,
+      Math.sin(t * 0.32) * 0.62 + look[0] * 0.35,
+      0.2 + Math.sin(t * 0.23) * 0.1 + look[1] * 0.2,
+    );
+
+    // Pass 1: a large faint glow around each particle.
+    gl.uniform1f(uniforms.px, 15 * pixelRatio * heightFactor);
+    gl.uniform1f(uniforms.g, 1);
+    gl.drawArrays(gl.POINTS, 0, particleCount);
+    // Pass 2: the crisp particles, and the stars behind them.
+    gl.uniform1f(uniforms.px, 2.7 * pixelRatio * Math.max(0.8, heightFactor));
+    gl.uniform1f(uniforms.g, 0);
+    gl.drawArrays(gl.POINTS, 0, total);
+  };
+
+  const loop = (now: number) => {
+    animationFrame = requestAnimationFrame(loop);
+    const elapsed = lastFrame ? Math.min(now - lastFrame, 100) : FRAME_MS;
+    lastFrame = now;
+    clock += elapsed;
+    draw(elapsed);
+  };
+
+  const stopLoop = () => {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+    lastFrame = 0;
+  };
+
+  /** Starts or stops the loop. Without a loop, draws one frame if visible. */
+  const refresh = () => {
+    if (active && !still) {
+      if (!animationFrame) animationFrame = requestAnimationFrame(loop);
+      return;
+    }
+    stopLoop();
+    if (active) draw(0);
+  };
+
+  const resize = () => {
+    pixelRatio = Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
+    const width = Math.round(container.clientWidth * pixelRatio);
+    const height = Math.round(container.clientHeight * pixelRatio);
+    if (!width || !height || (canvas.width === width && canvas.height === height)) return;
+    canvas.width = width;
+    canvas.height = height;
+    // Resizing clears the canvas, so redraw now instead of on the next frame.
+    if (active) draw(0);
+  };
+
+  const handleContextLost = () => {
+    stopLoop();
+    onContextLost();
+  };
+  canvas.addEventListener("webglcontextlost", handleContextLost);
+
+  canvas.style.cssText = "display:block;width:100%;height:100%";
+  container.appendChild(canvas);
+  resize();
+
+  return {
+    canvas,
+    setShape: (shape) => {
+      wanted = shape;
+      refresh();
+    },
+    setView: (next) => {
+      targetView = next;
+      refresh();
+    },
+    setPointer: (x, y) => {
+      pointer[0] = x;
+      pointer[1] = y;
+    },
+    setActive: (next) => {
+      active = next;
+      refresh();
+    },
+    setStill: (next) => {
+      still = next;
+      refresh();
+    },
+    resize,
+    destroy: () => {
+      stopLoop();
+      canvas.removeEventListener("webglcontextlost", handleContextLost);
+      shapeBuffers.forEach((buffer) => gl.deleteBuffer(buffer));
+      shapeBuffers.clear();
+      gl.deleteBuffer(seedBuffer);
+      gl.deleteProgram(program);
+      releaseContext();
+      canvas.remove();
+    },
+  };
+}

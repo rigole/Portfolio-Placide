@@ -1,7 +1,24 @@
 import type { Metadata } from "next";
-import { Space_Grotesk, IBM_Plex_Sans, IBM_Plex_Mono } from "next/font/google";
+import {
+  IBM_Plex_Mono,
+  IBM_Plex_Sans,
+  Instrument_Sans,
+  Sora,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
 
+const sora = Sora({
+  variable: "--font-sora",
+  subsets: ["latin"],
+});
+
+const instrumentSans = Instrument_Sans({
+  variable: "--font-instrument-sans",
+  subsets: ["latin"],
+});
+
+// The three fonts below are only used by the sections not redesigned yet.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
@@ -31,7 +48,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-          className={`${spaceGrotesk.variable} ${plexSans.variable} ${plexMono.variable} antialiased`}
+          className={`${sora.variable} ${instrumentSans.variable} ${spaceGrotesk.variable} ${plexSans.variable} ${plexMono.variable} antialiased`}
       >
         {children}
       </body>
