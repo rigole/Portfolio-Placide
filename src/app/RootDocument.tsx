@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import {
   IBM_Plex_Mono,
   IBM_Plex_Sans,
@@ -6,6 +5,7 @@ import {
   Sora,
   Space_Grotesk,
 } from "next/font/google";
+import type { Language } from "@/content/languages";
 import "./globals.css";
 
 const sora = Sora({
@@ -37,21 +37,21 @@ const plexMono = IBM_Plex_Mono({
   weight: ["400", "500"],
 });
 
-export const metadata: Metadata = {
-  title: "Placide Portfolio",
-  description: "Full-stack & mobile engineer, ML-curious",
-};
-
-export default function RootLayout({
+/** The <html> and <body> shared by the English and French root layouts. */
+export function RootDocument({
+  language,
   children,
-}: Readonly<{ children: React.ReactNode }>) {
+}: {
+  language: Language;
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en">
+    <html lang={language}>
       <body
-          className={`${sora.variable} ${instrumentSans.variable} ${spaceGrotesk.variable} ${plexSans.variable} ${plexMono.variable} antialiased`}
+        className={`${sora.variable} ${instrumentSans.variable} ${spaceGrotesk.variable} ${plexSans.variable} ${plexMono.variable} antialiased`}
       >
         {children}
       </body>
     </html>
-  )
+  );
 }

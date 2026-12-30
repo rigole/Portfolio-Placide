@@ -165,11 +165,18 @@ function vectorsParts({ random, spread, segment }: Random): Part[] {
 
   const links: [Point, Point][] = [];
   points.forEach((a, i) => {
-    const others = points
-      .map((b, j): [number, number] => [Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), j])
-      .filter(([, j]) => j !== i)
-      .sort((x, y) => x[0] - y[0]);
-    links.push([a, points[others[1][1]]], [a, points[others[4][1]]]);
+    // The five nearest points, closest first.
+    const nearest: { distance: number; point: Point }[] = [];
+    points.forEach((b, j) => {
+      if (j === i) return;
+      const distance = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      let place = nearest.length;
+      while (place > 0 && nearest[place - 1].distance > distance) place--;
+      if (place > 4) return;
+      nearest.splice(place, 0, { distance, point: b });
+      if (nearest.length > 5) nearest.pop();
+    });
+    links.push([a, nearest[1].point], [a, nearest[4].point]);
   });
 
   return [

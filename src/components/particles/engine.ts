@@ -107,9 +107,10 @@ export function createParticleEngine(
   // The page background (#070A1E), so the canvas has no visible edge.
   gl.clearColor(7 / 255, 10 / 255, 30 / 255, 1);
 
-  const shapeBuffers = new Map<ShapeName, WebGLBuffer>();
-  const getShapeBuffer = (shape: ShapeName) => {
-    const existing = shapeBuffers.get(shape);
+  type Cloud = { positions: Float32Array; buffer: WebGLBuffer };
+  const clouds = new Map<ShapeName, Cloud>();
+  const getCloud = (shape: ShapeName): Cloud => {
+    const existing = clouds.get(shape);
     if (existing) return existing;
     const positions = new Float32Array(total * 3);
     positions.set(buildShape(shape, particleCount));
@@ -117,11 +118,34 @@ export function createParticleEngine(
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, positions, gl.STATIC_DRAW);
-    shapeBuffers.set(shape, buffer);
-    return buffer;
+    const cloud = { positions, buffer };
+    clouds.set(shape, cloud);
+    return cloud;
   };
 
-  let from: ShapeName | null = null;
+  /** Where the particles were when a change was interrupted by a new one. */
+  const interrupted: Cloud = {
+    positions: new Float32Array(total * 3),
+    buffer: gl.createBuffer(),
+  };
+  /** Freezes the particles mid-change. Same formula as the vertex shader. */
+  const captureInterrupted = (a: Float32Array, b: Float32Array, morph: number) => {
+    const out = interrupted.positions;
+    for (let i = 0; i < total; i++) {
+      let k = Math.min(1, Math.max(0, morph * 1.7 - seeds[i * 4] * 0.7));
+      k = k * k * (3 - 2 * k);
+      const burst = i < particleCount ? Math.sin(k * Math.PI) * 1.5 : 0;
+      for (let axis = 0; axis < 3; axis++) {
+        const n = i * 3 + axis;
+        out[n] = a[n] + (b[n] - a[n]) * k + burst * (seeds[i * 4 + 1 + axis] - 0.5);
+      }
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, interrupted.buffer);
+    gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW);
+    return interrupted;
+  };
+
+  let from: Cloud | null = null;
   let to: ShapeName | null = null;
   let wanted: ShapeName | null = null;
   let view: SceneView | null = null;
@@ -136,13 +160,12 @@ export function createParticleEngine(
   let still = false;
   let pixelRatio = 1;
 
-  const bindShapes = (a: ShapeName, b: ShapeName) => {
+  const bindClouds = (a: Cloud, b: Cloud) => {
     const pairs = [
       [fromAttribute, a],
       [toAttribute, b],
     ] as const;
-    for (const [attribute, shape] of pairs) {
-      const buffer = getShapeBuffer(shape);
+    for (const [attribute, { buffer }] of pairs) {
       gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
       gl.enableVertexAttribArray(attribute);
       gl.vertexAttribPointer(attribute, 3, gl.FLOAT, false, 0, 0);
@@ -152,21 +175,24 @@ export function createParticleEngine(
   const draw = (elapsed: number) => {
     if (!wanted || !targetView || !canvas.width || !canvas.height) return;
 
-    if (!to || still) {
+    if (!from || !to || still) {
       // First shape, or still mode: show it directly, without a transition.
-      if (to !== wanted || from !== wanted) {
-        from = to = wanted;
-        bindShapes(from, to);
+      if (to !== wanted) {
+        to = wanted;
+        from = getCloud(to);
+        bindClouds(from, from);
       }
       morphStart = -Infinity;
     }
     let morph = Math.min(1, (clock - morphStart) / MORPH_MS);
-    if (wanted !== to && morph >= 0.95) {
-      from = to;
+    if (wanted !== to) {
+      // Mid-change, leave from where the particles are now, straight to the new shape.
+      const current = getCloud(to);
+      from = from && morph < 1 ? captureInterrupted(from.positions, current.positions, morph) : current;
       to = wanted;
       morphStart = clock;
       morph = 0;
-      bindShapes(from, to);
+      bindClouds(from, getCloud(to));
     }
 
     if (!view || still) {
@@ -209,6 +235,7 @@ export function createParticleEngine(
     gl.uniform1f(uniforms.px, 2.7 * pixelRatio * Math.max(0.8, heightFactor));
     gl.uniform1f(uniforms.g, 0);
     gl.drawArrays(gl.POINTS, 0, total);
+    canvas.style.visibility = "visible";
   };
 
   const loop = (now: number) => {
@@ -252,7 +279,8 @@ export function createParticleEngine(
   };
   canvas.addEventListener("webglcontextlost", handleContextLost);
 
-  canvas.style.cssText = "display:block;width:100%;height:100%";
+  // Hidden until the first frame: an empty canvas is black, not the page colour.
+  canvas.style.cssText = "display:block;width:100%;height:100%;visibility:hidden";
   container.appendChild(canvas);
   resize();
 
@@ -282,8 +310,9 @@ export function createParticleEngine(
     destroy: () => {
       stopLoop();
       canvas.removeEventListener("webglcontextlost", handleContextLost);
-      shapeBuffers.forEach((buffer) => gl.deleteBuffer(buffer));
-      shapeBuffers.clear();
+      clouds.forEach(({ buffer }) => gl.deleteBuffer(buffer));
+      clouds.clear();
+      gl.deleteBuffer(interrupted.buffer);
       gl.deleteBuffer(seedBuffer);
       gl.deleteProgram(program);
       releaseContext();
