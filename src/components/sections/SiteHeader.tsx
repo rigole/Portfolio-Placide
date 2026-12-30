@@ -1,5 +1,6 @@
 import { LanguageLink } from "@/components/sections/LanguageLink";
 import type { Dictionary } from "@/content/dictionary";
+import { SHOW_ASSISTANT } from "@/content/features";
 import type { Language } from "@/content/languages";
 
 const focusStyle =
@@ -9,10 +10,10 @@ const linkStyle = `py-2.5 transition-colors hover:text-amber ${focusStyle}`;
 type SiteHeaderProps = { language: Language; text: Dictionary["header"] };
 
 export function SiteHeader({ language, text }: SiteHeaderProps) {
-  // The design's #work and #ask sections do not exist yet: #projects is the closest.
   const links = [
-    { label: text.work, href: "#projects" },
-    { label: text.ask, href: "#projects" },
+    { label: text.work, href: "#work" },
+    { label: text.articles, href: "#articles" },
+    ...(SHOW_ASSISTANT ? [{ label: text.ask, href: "#ask" }] : []),
     { label: text.contact, href: "#contact" },
   ];
 
@@ -23,7 +24,7 @@ export function SiteHeader({ language, text }: SiteHeaderProps) {
       </a>
       <nav
         aria-label={text.navLabel}
-        className="flex flex-wrap items-center gap-x-[26px] gap-y-1"
+        className="flex flex-wrap items-center gap-x-4 gap-y-1 max-[359px]:gap-x-2.5 min-[901px]:gap-x-[26px]"
       >
         {links.map((link) => (
           <a key={link.label} href={link.href} className={linkStyle}>

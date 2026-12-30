@@ -1,41 +1,6 @@
 @import "tailwindcss";
 @source not "../../portfolio-design";
 
-:root {
-
-  --color-deep-ink: #0A0E12;
-  --color-panel: #12181F;
-  --color-panel-border: #1E2830;
-
-
-  --color-bio: #4FE3C1;      
-  --color-signal: #8B7FFF;  
-
-  
-  --color-text: #EAF2F0;
-  --color-muted: #8B98A0;
-
-  --background: var(--color-deep-ink);
-  --foreground: var(--color-text);
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-
-  --color-deep-ink: var(--color-deep-ink);
-  --color-panel: var(--color-panel);
-  --color-panel-border: var(--color-panel-border);
-  --color-bio: var(--color-bio);
-  --color-signal: var(--color-signal);
-  --color-muted: var(--color-muted);
-
-  --font-display: var(--font-space-grotesk);
-  --font-sans: var(--font-plex-sans);
-  --font-mono: var(--font-plex-mono);
-}
-
-/* Redesign tokens. The ones above belong to the old sections and go away with them. */
 @theme {
   --color-night: #070A1E;        /* page background */
   --color-card: #0C1130;
@@ -51,7 +16,9 @@
 
   --color-azure: #3D63FF;
   --color-azure-bright: #5C7DFF;
-  --color-amber: #FFC24D;
+  --color-amber: #FFC24D;        /* also Spring Framework on DocuBot's map */
+  --color-source-angular: #62D0FF;
+  --color-source-boot: #9A96FF;
 }
 
 @theme inline {
@@ -68,6 +35,37 @@
   }
 }
 
+/* The scan line of Fake Note Checker, and the moving card of Taskboard. */
+@keyframes scan {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(118px);
+  }
+}
+@keyframes hop {
+  0%, 18%, 100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(0, -10px);
+  }
+  46%, 68% {
+    transform: translate(212px, -10px);
+  }
+  76%, 92% {
+    transform: translate(212px, 0);
+  }
+}
+
+/* Large screen, real mouse, and motion allowed: the only case for 3D tilt. */
+@custom-variant tilt {
+  @media (min-width: 901px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    @slot;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -75,9 +73,9 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background: var(--color-night);
+  color: var(--color-ice);
+  font-family: var(--font-instrument-sans), sans-serif;
 }
 
 @media (prefers-reduced-motion: reduce) {

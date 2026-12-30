@@ -7,12 +7,12 @@ import { REDUCED_MOTION } from "./useMediaQuery";
 const SETTLE_MS = 150;
 
 /**
- * Index of the `section[id]` inside `ref` that crosses a line at 52% of the screen.
+ * Id of the `section[id]` inside `ref` that crosses a line at 52% of the screen.
  * The browser reports only the crossings, so nothing runs on each scroll frame.
  * Below the last section, the last one stays active.
  */
-export function useActiveSection(ref: RefObject<Element | null>): number {
-  const [active, setActive] = useState(0);
+export function useActiveSection(ref: RefObject<Element | null>, initialId: string): string {
+  const [active, setActive] = useState(initialId);
 
   useEffect(() => {
     const container = ref.current;
@@ -21,6 +21,7 @@ export function useActiveSection(ref: RefObject<Element | null>): number {
     const sections = [...container.querySelectorAll("section[id]")];
     const crossing = new Set<number>();
     let latest = 0;
+    const activate = () => setActive(sections[latest].id);
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     const observer = new IntersectionObserver(
@@ -38,8 +39,8 @@ export function useActiveSection(ref: RefObject<Element | null>): number {
         latest = next;
         clearTimeout(timer);
         const instant = window.matchMedia(REDUCED_MOTION).matches;
-        if (instant) setActive(latest);
-        else timer = setTimeout(() => setActive(latest), SETTLE_MS);
+        if (instant) activate();
+        else timer = setTimeout(activate, SETTLE_MS);
       },
       { rootMargin: "-52% 0px -47.9% 0px" },
     );

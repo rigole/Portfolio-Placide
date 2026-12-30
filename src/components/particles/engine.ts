@@ -2,10 +2,21 @@ import { FRAGMENT_SHADER, VERTEX_SHADER } from "./shaders";
 import { buildShape, type ShapeName } from "./shapes";
 
 /** Where the shape sits. x and y go from -1 to 1, with 0 in the centre. */
-export type SceneView = { x: number; y: number; scale: number; opacity: number };
+export type SceneView = {
+  x: number;
+  y: number;
+  scale: number;
+  opacity: number;
+  /** How much the shape turns: 1 is normal, 0 always faces the visitor. */
+  turn: number;
+  /** Below this width / height ratio, the shape shrinks to stay inside the width. */
+  fitRatio?: number;
+};
 
 type EngineOptions = {
   particleCount: number;
+  /** CSS font family for the word shapes. */
+  wordFont: string;
   /** Called if the browser takes the WebGL context away. */
   onContextLost: () => void;
 };
@@ -62,7 +73,7 @@ function createProgram(gl: WebGLRenderingContext): WebGLProgram | null {
  */
 export function createParticleEngine(
   container: HTMLElement,
-  { particleCount, onContextLost }: EngineOptions,
+  { particleCount, wordFont, onContextLost }: EngineOptions,
 ): ParticleEngine | null {
   const canvas = document.createElement("canvas");
   const gl = canvas.getContext("webgl", { antialias: false, alpha: false });
@@ -113,7 +124,7 @@ export function createParticleEngine(
     const existing = clouds.get(shape);
     if (existing) return existing;
     const positions = new Float32Array(total * 3);
-    positions.set(buildShape(shape, particleCount));
+    positions.set(buildShape(shape, particleCount, wordFont));
     positions.set(stars, particleCount * 3);
     const buffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
@@ -195,15 +206,19 @@ export function createParticleEngine(
       bindClouds(from, getCloud(to));
     }
 
+    const ratio = canvas.width / canvas.height;
+    const fit = targetView.fitRatio ? Math.min(1, ratio / targetView.fitRatio) : 1;
+    const targetScale = targetView.scale * fit;
     if (!view || still) {
-      view = { ...targetView };
+      view = { ...targetView, scale: targetScale };
     } else {
       // Same speed on 60 Hz and 120 Hz screens.
       const ease = 1 - Math.pow(1 - 0.07, elapsed / FRAME_MS);
       view.x += (targetView.x - view.x) * ease;
       view.y += (targetView.y - view.y) * ease;
-      view.scale += (targetView.scale - view.scale) * ease;
+      view.scale += (targetScale - view.scale) * ease;
       view.opacity += (targetView.opacity - view.opacity) * ease;
+      view.turn += (targetView.turn - view.turn) * ease;
     }
     const lookEase = 1 - Math.pow(1 - 0.05, elapsed / FRAME_MS);
     for (let k = 0; k < 2; k++) look[k] = still ? 0 : look[k] + (pointer[k] - look[k]) * lookEase;
@@ -215,7 +230,7 @@ export function createParticleEngine(
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(uniforms.t, t);
     gl.uniform1f(uniforms.m, morph);
-    gl.uniform1f(uniforms.asp, canvas.width / canvas.height);
+    gl.uniform1f(uniforms.asp, ratio);
     gl.uniform1f(uniforms.al, view.opacity);
     gl.uniform1f(uniforms.sc, view.scale);
     gl.uniform2f(uniforms.off, view.x, view.y);
@@ -223,8 +238,8 @@ export function createParticleEngine(
     gl.uniform3f(uniforms.hp, 0, 0, 0);
     gl.uniform2f(
       uniforms.rot,
-      Math.sin(t * 0.32) * 0.62 + look[0] * 0.35,
-      0.2 + Math.sin(t * 0.23) * 0.1 + look[1] * 0.2,
+      (Math.sin(t * 0.32) * 0.62 + look[0] * 0.35) * view.turn,
+      (0.2 + Math.sin(t * 0.23) * 0.1 + look[1] * 0.2) * view.turn,
     );
 
     // Pass 1: a large faint glow around each particle.

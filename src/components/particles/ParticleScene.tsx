@@ -3,10 +3,14 @@
 import { useEffect, useRef } from "react";
 import { REDUCED_MOTION, useMediaQuery } from "@/lib/hooks/useMediaQuery";
 import { createParticleEngine, type ParticleEngine, type SceneView } from "./engine";
-import type { ShapeName } from "./shapes";
+import { WORDS, type ShapeName } from "./shapes";
 
 const PARTICLES = 15000;
 const PARTICLES_SMALL_SCREEN = 7000;
+
+/** The heading font. next/font can rename it, so it is read from the page. */
+const readWordFont = (element: Element) =>
+  `${getComputedStyle(element).fontFamily}, Arial, sans-serif`;
 
 type ParticleSceneProps = {
   shape: ShapeName;
@@ -41,6 +45,7 @@ export function ParticleScene({ shape, views, active, label }: ParticleSceneProp
     const smallScreen = window.matchMedia("(max-width: 767px)").matches;
     engineRef.current = createParticleEngine(container, {
       particleCount: smallScreen ? PARTICLES_SMALL_SCREEN : PARTICLES,
+      wordFont: readWordFont(container),
       onContextLost: destroy,
     });
     if (!engineRef.current) return;
@@ -68,8 +73,24 @@ export function ParticleScene({ shape, views, active, label }: ParticleSceneProp
   }, [label]);
   useEffect(() => engineRef.current?.setStill(still), [still]);
   useEffect(() => engineRef.current?.setView(view), [view]);
-  useEffect(() => engineRef.current?.setShape(shape), [shape]);
+  useEffect(() => {
+    const word = WORDS[shape];
+    if (!word || !containerRef.current) {
+      engineRef.current?.setShape(shape);
+      return;
+    }
+    // A word is drawn once, so its font must be ready. The previous shape stays
+    // until then. If the font cannot load, the word uses the next one in the list.
+    let cancelled = false;
+    const show = () => {
+      if (!cancelled) engineRef.current?.setShape(shape);
+    };
+    document.fonts.load(`700 200px ${readWordFont(containerRef.current)}`, word).then(show, show);
+    return () => {
+      cancelled = true;
+    };
+  }, [shape]);
   useEffect(() => engineRef.current?.setActive(active), [active]);
 
-  return <div ref={containerRef} className="h-full w-full" />;
+  return <div ref={containerRef} className="h-full w-full font-heading" />;
 }

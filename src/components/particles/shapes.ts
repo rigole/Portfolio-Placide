@@ -9,6 +9,9 @@ export type ShapeName =
   | "hello"
   | "bonjour";
 
+/** Shapes that are a written word. They need their font to be loaded first. */
+export const WORDS: Partial<Record<ShapeName, string>> = { hello: "Hello", bonjour: "Bonjour" };
+
 type Point = [number, number, number];
 /** A part of a shape: its share of the particles, and a function that places one. */
 type Part = [weight: number, place: () => Point];
@@ -291,7 +294,7 @@ function scatter(parts: Part[], count: number, random: () => number): Float32Arr
 export function buildShape(
   name: ShapeName,
   count: number,
-  fontFamily = "Arial, sans-serif",
+  fontFamily: string,
 ): Float32Array {
   const random = createRandom();
   const parts = (): Part[] => {
@@ -307,9 +310,9 @@ export function buildShape(
       case "model":
         return modelParts(random);
       case "hello":
-        return wordParts(random, "Hello", fontFamily);
+        return wordParts(random, WORDS.hello!, fontFamily);
       case "bonjour":
-        return wordParts(random, "Bonjour", fontFamily);
+        return wordParts(random, WORDS.bonjour!, fontFamily);
     }
   };
   return scatter(parts(), count, random.random);

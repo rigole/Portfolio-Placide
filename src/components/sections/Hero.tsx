@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/sections/SiteHeader";
 import type { Dictionary } from "@/content/dictionary";
+import { SHOW_ASSISTANT } from "@/content/features";
 import type { Language } from "@/content/languages";
 import { LAYERS, layerId } from "@/content/layers";
 
@@ -48,17 +49,19 @@ export function Hero({
         </p>
         <div className="flex flex-wrap gap-3.5">
           <a
-            href="#projects"
+            href="#work"
             className={`rounded-full bg-azure px-7 py-[15px] font-semibold text-white transition-colors hover:bg-azure-bright ${focusStyle}`}
           >
             {hero.seeWork}
           </a>
-          <a
-            href="#projects"
-            className={`rounded-full border border-control-edge bg-night/60 px-[27px] py-3.5 font-semibold transition-colors hover:text-amber ${focusStyle}`}
-          >
-            {hero.askAi}
-          </a>
+          {SHOW_ASSISTANT && (
+            <a
+              href="#ask"
+              className={`rounded-full border border-control-edge bg-night/60 px-[27px] py-3.5 font-semibold transition-colors hover:text-amber ${focusStyle}`}
+            >
+              {hero.askAi}
+            </a>
+          )}
         </div>
       </div>
 
